@@ -1,0 +1,496 @@
+\documentclass[UTF8,zihao=-4,a4paper]{ctexart}
+
+\usepackage[top=2.54cm,bottom=2.54cm,left=2.6cm,right=2.6cm,headheight=14pt,footskip=1.1cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setmonofont{Consolas}[Scale=0.83]
+
+\usepackage{alltt}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage[bottom,hang]{footmisc}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=NavyBlue]{hyperref}
+
+% Paul Tol academic color palette
+\definecolor{ptblue}{HTML}{4477AA}
+\definecolor{ptcyan}{HTML}{66CCEE}
+\definecolor{ptgreen}{HTML}{228833}
+\definecolor{ptred}{HTML}{EE6677}
+\definecolor{ptyellow}{HTML}{CCBB44}
+\definecolor{ptgrey}{HTML}{BBBBBB}
+
+% Typography & long-form layout settings strictly matching Chinese CLSCI law journals
+\linespread{1.38}
+\setlength{\parindent}{2em}
+\setlength{\footnotemargin}{1.5em}
+\renewcommand{\footnotesize}{\zihao{-5}\linespread{1.18}\selectfont}
+\emergencystretch=3em
+\widowpenalty=10000
+\clubpenalty=10000
+\predisplaypenalty=10000
+
+\captionsetup{font={footnotesize},labelfont=bf,labelsep=quad}
+\setlist[enumerate]{nosep,topsep=3pt,itemsep=2pt,leftmargin=2.4em}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% Running headers (SJTU Law Review anonymous submission style)
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\zihao{-5}\color{black!65}《民法典》动产担保竞存顺位的形式化验证与漏洞修补}
+\fancyhead[R]{\zihao{-5}\color{black!65}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+
+% Chinese CLSCI Law Review heading hierarchy: 一、(四号黑体) -> （一）(小四楷体加粗) -> 1.(小四宋体加粗)
+\ctexset{
+  section = {
+    format = \zihao{4}\heiti\raggedright,
+    name = {,、},
+    number = \chinese{section},
+    beforeskip = 1.6ex plus 0.3ex minus 0.2ex,
+    afterskip = 0.9ex plus 0.2ex
+  },
+  subsection = {
+    format = \zihao{-4}\kaishu\raggedright,
+    name = {（,）},
+    number = \chinese{subsection},
+    beforeskip = 1.1ex plus 0.2ex minus 0.1ex,
+    afterskip = 0.5ex plus 0.1ex
+  },
+  subsubsection = {
+    format = \zihao{-4}\heiti\raggedright,
+    indent = 2em,
+    name = {,．},
+    number = \arabic{subsubsection},
+    beforeskip = 0.6ex plus 0.1ex,
+    afterskip = 0.3ex
+  }
+}
+
+\theoremstyle{definition}
+\newtheorem{theorem}{定理}
+\newtheorem{proposition}{命题}
+
+\begin{document}
+\thispagestyle{plain}
+
+% ==================== 《交大法学》双向匿名投稿文首结构 ====================
+\begin{center}
+  {\zihao{2}\heiti 《民法典》动产担保竞存顺位的形式化验证与漏洞修补}\\[0.55em]
+  {\zihao{-3}\kaishu ——基于交互式定理证明器 Lean 4 的体系检验}\footnote{说明：本稿严格遵循《交大法学》双向匿名审稿规范，正文中已隐去作者姓名、任职机构及科研基金项目等个人信息。文中涉及的形式化代码库 \texttt{PRCLaw}（含 \texttt{LegislationLaw.lean}、\texttt{CivilCodeSecurity.lean}、\texttt{Conflicts\allowbreak{}And\allowbreak{}Paradoxes.lean}、\texttt{VerifiedRepair.lean} 及可执行验算程序 \texttt{Main.lean}）全部在交互式定理证明器 Lean 4（v4.36.0）可信内核下编译通过，不含任何未证占位符（\texttt{sorry}）或自定义公理。}
+\end{center}
+
+\vspace{0.6em}
+
+% 《交大法学》标志性前置“目次”
+\begin{quote}
+\zihao{5}\kaishu
+\noindent{\heiti 目\hspace{1em}次}\\
+一、问题的提出：功能主义担保转型中的形式融贯难题\\
+二、《立法法》冲突裁决元规则的代数边界与同法典时序虚化\\
+三、《民法典》混合型动产担保体系的依值类型论建模\\
+四、五类结构性规范瑕疵与两项不可能性定理的机器证明\\
+五、三阶分离顺位代数（3S-SLPA）与第409条顺位变更验证\\
+六、结语：迈向逻辑可证伪的计算法教义学
+\end{quote}
+
+\vspace{0.3em}
+
+% 中文摘要（严格控制在300字以内，楷体五号，无自夸语式）与4-5个关键词
+\begin{quote}
+\zihao{5}\kaishu
+\noindent{\heiti 摘\hspace{1em}要：}《民法典》动产担保制度兼采登记对抗与功能主义顺位规则，条文竞合的逻辑闭合性有待严格检验。引入依值类型定理证明器 Lean 4 对《立法法》冲突元规则与《民法典》担保规范群建模后发现：同法典同时表决使新法优位规则虚化；《担保制度解释》第54条漏列动产质权人，而任何允许未登记动产抵押对抗恶意质权的解释均破坏第414条与第415条的传递无环性；双购置款担保在字面第416条下自指互锁；三方循环顺位在任意不足额变价款上均无优序分配解。据此构建“三阶分离顺位代数”（3S-SLPA），将物权追及涤除、客观字典序清偿与第409条第1款相对份额置换逐阶解耦，经机器证明可实现严格弱序完备与资金守恒。
+
+\vspace{0.35em}
+\noindent{\heiti 关键词：}计算法学；《民法典》动产担保；顺位循环；交互式定理证明；Lean 4
+\end{quote}
+
+\vspace{0.35em}
+
+% 《交大法学》文首英文标题、英文摘要与英文关键词（Key Words）
+\begin{quote}
+\zihao{5}
+\noindent\textbf{Title:} Formal Verification and Gap Repair of Movable Security Priorities in the PRC Civil Code: A System Audit Based on the Lean 4 Theorem Prover
+
+\vspace{0.25em}
+\noindent\textbf{Abstract:} The movable and functional security regime of the PRC Civil Code combines registration-opposability rules with a functionalist notice-filing waterfall, raising structural questions of deductive coherence. Existing logic programs and large language models evaluate individual cases but cannot establish consistency or acyclicity over universally quantified dispute spaces. By formalizing the conflict meta-rules of the 2023-amended PRC Legislation Law alongside the movable security provisions of the PRC Civil Code and the SPC Security System Interpretation in the dependent-type theorem prover Lean 4, this article establishes four results. First, simultaneous codification renders \textit{lex posterior} vacuous inside the Civil Code, forcing coherence to rely solely on domain partitioning. Second, addressing the omission of possessory pledgees in SPC Interpretation Art.\ 54, a kernel-checked Universal Acyclicity Necessity Theorem proves that no strict partial order extending Civil Code Arts.\ 414 and 415 can permit an unregistered chattel mortgage to outrank a delivered pledge, even when the pledgee acted with actual notice. Third, co-perfected vendor and lender purchase-money security interests deadlock under literal Art.\ 416, while any three-party priority cycle admits zero senior-first allocations across scarce positive collateral pools. Fourth, the proposed Three-Stage Separation and Stratified Lexicographic Priority Algebra (3S-SLPA) orthogonally decouples \textit{in rem} transferee cut-off, objective $\mathbb{N}^3$ waterfall ranking, and Art.\ 409(1) contractual carve-out subordination, achieving machine-certified completeness and fund conservation.
+
+\vspace{0.25em}
+\noindent\textbf{Key Words:} Computational Law; PRC Civil Code; Movable Security Interests; Circular Priority; Lean 4
+\end{quote}
+
+\vspace{0.6em}
+
+\section{问题的提出：功能主义担保转型中的形式融贯难题}
+
+2020年颁行的《中华人民共和国民法典》（以下简称《民法典》）在物权编与合同编中对动产及权利担保体系作了大幅改造。在潘德克吞式的物权法定框架之内，立法者一面保留了动产抵押“合同生效设立、未经登记不得对抗善意第三人”的主观对抗底色（第403条），一面汲取《美国统一商法典》第九编（UCC Article 9）与联合国国际贸易法委员会《担保交易示范法》的功能主义经验\footnote{参见高圣平：《民法典担保制度体系研究》，中国人民大学出版社2023年版，第142—151页；UNCITRAL, \textit{UNCITRAL Model Law on Secured Transactions}, United Nations Publication, 2016, Arts.\ 29--39.}，增设了按登记先后定清偿顺序的统一竞存条款（第414条）、抵押与质押按登记交付时点竞存条款（第415条）、十日宽限期内的购置款抵押权超级优先权（第416条）以及正常经营活动买受人规则（第404条）。最高人民法院旋即出台《关于适用〈中华人民共和国民法典〉有关担保制度的解释》（法释〔2020〕28号，以下简称《担保制度解释》），借第54条、第56条与第57条对未登记抵押权的对抗边界及价款优先权主体作了细密修补。
+
+两种异质法系传统的嫁接，固然激活了商业担保融资的制度弹性，却也在法典内部埋下了规则碰撞的伏笔。第403条依循主观知情与否划分“善意”与“恶意”，第414条与第415条却纯依登记或交付的客观时点排定座次。民法学界围绕二者如何协调曾展开深入讨论：庄加园从登记对抗的权利构造出发剖析了未登记抵押权在执行与处分中的劣后地位\footnote{参见庄加园：《动产抵押的登记对抗原理》，载《法学研究》2018年第5期，第67—85页。}；龙俊揭示了若在竞存担保权人之间贯彻主观善意要件，极易诱发三方顺位循环\footnote{参见龙俊：《民法典中的动产和权利担保体系》，载《法学研究》2020年第6期，第31—34页。}；高圣平、程啸、谢鸿飞等学者则分别从功能主义解释论与体系融贯角度，论证了第414条第2款对所有权保留（第641条）、融资租赁（第745条）等非典型担保的统合效应\footnote{参见高圣平：《民法典动产担保权登记对抗规则的解释论》，载《中外法学》2020年第4期，第959—979页；程啸：《民法典动产担保权登记对抗规则的解释论》，载《中外法学》2020年第4期，第980—1000页；谢鸿飞：《〈民法典〉实质担保观的规则适用与冲突化解》，载《法学》2020年第9期，第3—20页。}。
+
+问题并未就此终结。传统法教义学检验规范体系是否自洽，主要依赖学者凭借专业直觉构造典型教学案例（如“甲未登记、乙恶意先登记、丙善意后登记”）。一旦竞存主体扩展至动产质权人、留置权人、正常经营买受人、首付融资银行与保留所有权出卖人，乃至介入第409条第1款的意定顺位让与，规则组合的状态空间便呈指数级膨胀，人工枚举难免挂一漏万。反观近年来兴起的计算法学研究，尽管学界已就计算法学的疆域、学科命名、数字司法的推理限度及规范性基础展开了系统反思\footnote{参见季卫东：《计算法学的疆域》，载《社会科学辑刊》2021年第3期，第113—126页；申卫星：《为什么是计算法学？——兼论法律与信息科技交叉的学科命名》，载《西北工业大学学报（社会科学版）》2022年第2期，第106—123页；雷磊：《数字司法的理论反思：意义、问题与监管》，载《交大法学》2024年第6期，第86—100页；李学尧、刘庄：《算法时代的法治之路：计算法学的规范性探索》，载《交大法学》2025年第1期，第86—100页。}，但国内实证工作仍多集中于裁判文书的自然语言处理与大语言模型问答。概率语言模型擅长文本归纳，却短于演绎必然性：它无法给出全称量化意义上的不可能性证明，亦无法担保某项司法解释修补方案在任意债权数额与时间戳组合下绝不衍生新的高阶顺位循环。
+
+在国际法律人工智能（AI and Law）领域，成文法形式化历经了数十年演进。自霍菲尔德厘定基本法律概念矩阵、阿尔乔龙与布里金借道义逻辑严格界分规范体系的“不一致”与“不完备”之后\footnote{See Wesley Newcomb Hohfeld, \textit{Some Fundamental Legal Conceptions as Applied in Judicial Reasoning}, 23 Yale Law Journal 16, 28--44 (1913); Carlos E.\ Alchourr\'on \& Eugenio Bulygin, \textit{Normative Systems}, Springer-Verlag, 1971, pp.\ 61--78.}，塞戈特等率先用 Prolog 霍恩子句编码《英国国籍法》\footnote{See Marek J.\ Sergot et al., \textit{The British Nationality Act as a Logic Program}, 29 Communications of the ACM 370, 372--380 (1986).}，戈韦尔纳托里与萨托尔团队发展出可废止道义逻辑\footnote{See Jonathan Gelati, Guido Governatori, Antonino Rotolo \& Giovanni Sartor, \textit{Normative Autonomy and Normative Co-ordination: Declarative Power, Representation, and Mandate}, 12 Artificial Intelligence and Law 53, 58--71 (2004).}，劳斯基借默认逻辑剖析了美国联邦税法的条文歧义\footnote{See Sarah B.\ Lawsky, \textit{Formalizing the Code}, 70 Tax Law Review 377, 385--402 (2017); Sarah B.\ Lawsky, \textit{A Logic for Statutes}, 21 Florida Tax Review 60, 66--77 (2017).}。晚近最具代表性的突破，当属梅里古与于特纳团队面向法国税法及家庭津贴法研发的文学编程领域特定语言 Catala\footnote{See Denis M\'erigoux, Nicolas Chataing \& Jonathan Protzenko, \textit{Catala: A Programming Language for the Law}, 5 Proceedings of the ACM on Programming Languages (ICFP) 1, 5--19 (2021); Liane Huttner \& Denis M\'erigoux, \textit{Catala: Moving Towards the Future of Legal Expert Systems}, 31 Artificial Intelligence and Law 579, 582--596 (2023).}，以及维特、哈金斯与戈韦尔纳托里提出的立法编码跨学科验证方法论\footnote{See Alice Witt, Anna Huggins \& Guido Governatori, \textit{Encoding Legislation: A Methodology for Enhancing Technical Validation, Legal Alignment and Interdisciplinarity}, 32 Artificial Intelligence and Law 293, 298--317 (2024).}。
+
+\begin{table}[htbp]
+\centering
+\caption{既有成文法形式化代表性工作与本文 \texttt{PRCLaw} 框架的方法论对比}
+\label{tab:related-zh}
+\footnotesize
+\begin{tabularx}{\textwidth}{L{2.9cm}L{2.3cm}L{2.2cm}L{2.3cm}Y}
+\toprule
+\textbf{研究文献与系统} & \textbf{形式化工具} & \textbf{立法冲突元规则} & \textbf{多方关系全称无环证明} & \textbf{破产/清算资金池与意定顺位验证} \\
+\midrule
+Sergot et al.\ (1986) & Prolog 逻辑程序 & 未建模 & 仅单案回溯求值 & 不涉及资金池分配 \\
+\addlinespace
+Lawsky (2017) & 默认逻辑 & 但书例外优先 & 未作关系图归纳证明 & 单一纳税人税额判定 \\
+\addlinespace
+Catala (2021, 2023) & 专用语言转译 F$^\star$/Coq & 条款例外优先级树 & 单户税费标量输出，无多方顺位环分析 & 校验算术无溢出，不涉及不足额财产瓜分 \\
+\addlinespace
+Witt et al.\ (2024) & 可废止规则测试集 & 局部优位规则 & 依赖有限测试样例核对 & 不涉及多债权人顺位与份额置换 \\
+\addlinespace
+\textbf{本文 \texttt{PRCLaw} 框架} & \textbf{Lean 4 依值类型论} & \textbf{《立法法》偏序与反链定理} & \textbf{任意 $k$ 步无环与全称必然性证明} & \textbf{不足额资金守恒、循环无解与第409条份额置换验证} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+然而，对照表\ref{tab:related-zh}可以清晰看到既有文献的空白所在：无论是 Catala 处理的税率津贴核算，还是默认逻辑处理的行政资格审查，其数学本质都是“单主体树状条件分支到标量金额的函数映射”。物权法上的担保竞存则迥然不同——它定义在任意有限多个债权人构成的\textbf{多方二元关系图}与\textbf{资源受限的清算分配算子}之上，局部两两比较规则一旦违背传递性，全局清算即告瘫痪。在笔者检索范围内，国内外尚无运用依值类型交互式定理证明器（如 Lean 4\footnote{See Leonardo de Moura \& Sebastian Ullrich, \textit{The Lean 4 Theorem Prover and Programming Language}, in Andr\'e Platzer \& Geoff Sutcliffe (eds.), \textit{Automated Deduction -- CADE 28 (LNCS 12699)}, Springer, 2021, pp.\ 625--635.}）对中国《立法法》与《民法典》担保物权顺位体系开展零公理内核验证的专门研究。
+
+有鉴于此，本文借助 Lean 4 构建了双层实定法形式化系统 \texttt{PRCLaw}（整体架构见图\ref{fig:arch-zh}）。相较于既有民法教义学与计算法学文献，本文的推进主要体现在三处：其一，打通2023年修正《中华人民共和国立法法》（以下简称《立法法》）冲突裁决元规则与《民法典》内部解释规则，从代数上证明同法典时序虚化及条块立法反链特征；其二，发现《民法典》第415条与《担保制度解释》第54条漏列动产质权人的规范盲区，给出\textbf{第415条无环闭包全称必然性定理}的机器证明，阐明为何任何严格偏序扩张均不得允许未登记动产抵押权对抗在后恶意动产质权，并证明任意不足额变价款下的\textbf{循环顺位清算分配不可能性定理}；其三，提出融贯法定顺位与意定顺位变更的\textbf{“三阶分离与分层字典序顺位代数”（3S-SLPA）}，将第一阶物权追及涤除、第二阶 $\mathbb{N}^3$ 客观公示清偿与第三阶第409条第1款相对份额置换（Carve-Out）整合于同一可验证算子链条之中。
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.98\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\footnotesize,
+    box/.style={rectangle, draw=ptblue!85!black, rounded corners=3pt, thick, align=center, minimum height=0.85cm, inner sep=5.5pt},
+    stagebox/.style={rectangle, draw=ptgreen!85!black, rounded corners=3pt, thick, align=center, minimum height=0.95cm, inner sep=5pt},
+    warnbox/.style={rectangle, draw=ptred!85!black, rounded corners=3pt, thick, align=center, minimum height=0.85cm, inner sep=5.5pt},
+    arr/.style={-{Stealth[length=4.5pt]}, thick, draw=black!75}
+]
+\node[box, fill=ptblue!12, minimum width=17.4cm] (macro) at (0, 4.35)
+  {\textbf{宏观冲突元规则层（\texttt{LegislationLaw.lean}：2023年修正《立法法》第98—106、119条）}\\[2pt]
+   上位法严格偏序 $(\mathcal{C}, \succ_{\mathrm{sup}})$ $\;\cdot\;$ 两组不可比反链定理 $\;\cdot\;$ 新一般/旧特别交叉死锁 $\;\cdot\;$ \textbf{同法典 $\succ_{\mathrm{post}}$ 时序虚化定理}};
+
+\node[box, fill=ptcyan!14, text width=7.2cm] (micro) at (-4.95, 2.0)
+  {\textbf{微观担保规范编码（\texttt{CivilCodeSecurity.lean}）}\\[2pt]
+   《民法典》第395/403--404/409/414--416/456/641/745条\\
+   《担保制度解释》第54、56、57条构成要件谓词};
+
+\node[warnbox, fill=ptred!12, text width=7.4cm] (patho) at (4.95, 2.0)
+  {\textbf{形式化瑕疵诊断（\texttt{ConflictsAndParadoxes.lean}）}\\[2pt]
+   瑕疵一/二：第403与414条冲突及主观三方循环\\
+   \textbf{瑕疵三：第415/解释54条质权盲区全称必然性定理}\\
+   瑕疵四/五：双 PMSI 互锁与循环清算不可能性定理};
+
+\node[stagebox, fill=ptyellow!18, text width=5.15cm] (s1) at (-5.95, -0.85)
+  {\textbf{3S-SLPA 第一阶：追及过滤}\\[2pt]
+   第404条＋解释第56条除外\\
+   非正常买受人（\textbf{善意 $\mathcal{E}$ 唯一域}）};
+
+\node[stagebox, fill=ptgreen!14, text width=5.45cm] (s2) at (0.0, -0.85)
+  {\textbf{3S-SLPA 第二阶：$\mathbb{N}^3$ 字典序}\\[2pt]
+   剥离主观 $\mathcal{E}$：$\Phi_\pi(c) = (\text{Tier}, \sigma_\pi, t_{\mathrm{pub}})$\\
+   留置 $\succ$ PMSI $\succ$ 公示时点 $\succ$ 比例};
+
+\node[stagebox, fill=ptcyan!18, draw=ptblue!85!black, text width=5.15cm] (s3) at (5.95, -0.85)
+  {\textbf{3S-SLPA 第三阶：份额置换}\\[2pt]
+   第409条第1款 $(p_1{+}p_3)$ 重分配\\
+   未同意中间人 $p'_2 = p_2$ 恒定};
+
+\node[box, fill=ptgrey!20, draw=black!60, minimum width=17.4cm] (cert) at (0, -3.15)
+  {\textbf{Lean 4 内核零公理机器验证（\texttt{VerifiedRepair.lean} \& \texttt{Main.lean}）}\\[2pt]
+   任意 $k$ 步无环（\texttt{slpa\_\allowbreak{}no\_\allowbreak{}k\_\allowbreak{}cycle}） $\;\cdot\;$ 完全三分律（\texttt{slpa\_\allowbreak{}trichotomy}） $\;\cdot\;$ 瀑布资金守恒 $\;\cdot\;$ 顺位变更非不利影响不变量（\texttt{art409\_\allowbreak{}carveout\_\allowbreak{}soundness}）};
+
+\draw[arr] (macro.south -| micro.north) -- node[left=3pt, font=\scriptsize] {封锁时序消解路径} (micro.north);
+\draw[arr] (micro.east) -- (patho.west);
+\draw[arr] (micro.south -| s1.north) -- (s1.north);
+\draw[arr] (patho.south -| s2.north) -- (s2.north);
+\draw[arr] (patho.south -| s3.north) -- node[right=3pt, font=\scriptsize] {反例引导重构} (s3.north);
+\draw[arr] (s1.east) -- (s2.west);
+\draw[arr] (s2.east) -- (s3.west);
+\draw[arr] (s1.south) -- (cert.north -| s1.south);
+\draw[arr] (s2.south) -- (cert.north -| s2.south);
+\draw[arr] (s3.south) -- (cert.north -| s3.south);
+\end{tikzpicture}%
+}
+\caption{\texttt{PRCLaw} 双层验证架构与 3S-SLPA 三阶分离重构机制}
+\label{fig:arch-zh}
+\end{figure}
+
+\section{《立法法》冲突裁决元规则的代数边界与同法典时序虚化}
+
+当同一法律体系内的两条规范对同一案件事实赋予相冲突的法律后果时，能否径行借助实定法自带的元规则排定适用先后？2023年第二次修正的《立法法》第五章“适用与备案审查”（第98—106条）及第119条勾勒了我国正式法源的冲突解决框架\footnote{参见雷磊：《法教义学与法治：法教义学的治理意义》，载《法学研究》2018年第5期，第64—68页（论及规范冲突消解规则在法教义学体系化作业中的基础地位）。}。在模块 \texttt{LegislationLaw.lean} 中，我们将立法及司法解释主体定义为归纳类型 \texttt{EnactingOrgan}，并将九类规范渊源构建为有限类型 $\mathcal{C}$（\texttt{NormCategory}）：
+{\small
+\[
+\mathcal{C} = \{\text{Const}, \text{Statute}, \text{AdminReg}, \text{LocalReg}_P, \text{LocalReg}_M, \text{DeptRule}, \text{LocalGov}_P, \text{LocalGov}_M, \text{JudInterp}\}
+\]
+}
+\noindent 其中下标 $P, M$ 分别指代省级与设区的市级规范。依《立法法》第98—101条及第119条定义严格上位法优位谓词 $\succ_{\text{sup}}$（\texttt{CategorySuperior}），定理证明器验证了该层级结构的两面性。
+
+\begin{theorem}[我国法源上位法偏序与两条制度性反链，\texttt{LegislationLaw.lean}]
+\label{thm:poset-zh}
+二元结构 $(\mathcal{C}, \succ_{\mathrm{sup}})$ 满足反自反性（\texttt{categorySuperior\_\allowbreak{}irrefl}）、传递性（\texttt{categorySuperior\_\allowbreak{}trans}）与非对称性（\texttt{categorySuperior\_\allowbreak{}asymm}），构成严格偏序集，但存在两对不可比较的反链（Antichains）：
+\begin{enumerate}
+  \item 省级地方性法规与国务院部门规章互不隶属（\texttt{localReg\_\allowbreak{}deptRule\_\allowbreak{}antichain}）：$\neg(\mathrm{LocalReg}_P \succ_{\mathrm{sup}} \mathrm{DeptRule}) \land \neg(\mathrm{DeptRule} \succ_{\mathrm{sup}} \mathrm{LocalReg}_P)$；
+  \item 部门规章与省级地方政府规章效力同等而互不优位（\texttt{deptRule\_\allowbreak{}localGovRule\_\allowbreak{}antichain}）：$\neg(\mathrm{DeptRule} \succ_{\mathrm{sup}} \mathrm{LocalGov}_P) \land \neg(\mathrm{LocalGov}_P \succ_{\mathrm{sup}} \mathrm{DeptRule})$。
+\end{enumerate}
+\end{theorem}
+
+从序论视角审视，我国央地“条块结合”的立法体制决定了法源效力图并非全序链，而是带有反链分叉的偏序格。一旦规范冲突落入上述两处反链节点，“上位法优于下位法”即告失灵，《立法法》第106条第1款第2、3项遂不得不引入外部机构裁决机制——尤其在地方性法规与部门规章不一致时，国务院若倾向于地方性法规可直接决定适用，若倾向于部门规章则须提请全国人大常委会裁决，以此借程序非对称性防止中央行政规章单方压缩地方立法空间。
+
+至于同一机关制定的同位阶规范，《立法法》第103条确立了“特别规定优于一般规定”（$\succ_{\text{spec}}$）与“新的规定优于旧的规定”（$\succ_{\text{post}}$）。我们将单条规范记作五元组 $n = (\text{id}, o, c, t_{\text{enact}}, \langle b, d_{\text{spec}}\rangle)$，其中 $t_{\text{enact}}$ 为通过时点，$b$ 为事项域分支，$d_{\text{spec}} \in \mathbb{N}$ 为特定化深度。Lean 4 证明了两项直接约束法典解释论的定理。
+
+\begin{theorem}[同机关交叉冲突失灵与同法典时序虚化，\texttt{LegislationLaw.lean}]
+\label{thm:meta-zh}
+令 $\succ_{\mathrm{int}} := \succ_{\mathrm{spec}} \cup \succ_{\mathrm{post}}$：
+\begin{enumerate}
+  \item \textbf{交叉冲突非对称性崩溃（\texttt{new\_\allowbreak{}general\_\allowbreak{}old\_\allowbreak{}special\_\allowbreak{}cross\_\allowbreak{}conflict}）}：存在同机关同位阶规范对 $(n_{\mathrm{old,spec}}, n_{\mathrm{new,gen}})$，满足 $n_{\mathrm{old,spec}} \succ_{\mathrm{spec}} n_{\mathrm{new,gen}}$ 与 $n_{\mathrm{new,gen}} \succ_{\mathrm{post}} n_{\mathrm{old,spec}}$ 同时成立，$\succ_{\mathrm{int}}$ 丧失非对称性，故《立法法》第105条及第106条第1款第1项必须引入制定机关或全国人大常委会的外部裁决算子；
+  \item \textbf{同法典时序规则虚化（\texttt{intra\_\allowbreak{}code\_\allowbreak{}posterior\_\allowbreak{}vacuous}）}：凡同一法典同时表决通过的条文对 $n_1, n_2$（$t_{\mathrm{enact}}(n_1) = t_{\mathrm{enact}}(n_2)$），恒有 $\neg(n_1 \succ_{\mathrm{post}} n_2) \land \neg(n_2 \succ_{\mathrm{post}} n_1)$。
+\end{enumerate}
+\end{theorem}
+
+定理\ref{thm:meta-zh}第2款看似平淡，实则锁死了《民法典》内部规范协调的出路。《民法典》全书1260个条文系于2020年5月28日一次性表决通过，第403条与第414条、第415条、第416条之间既无位阶高低，亦无新旧之别。倘若两个条文的构成要件域发生交叠且赋予相反顺位评价，裁判者无从援引上位法或新法规则解套；体系自洽的唯一凭据，只能是严格的适用域正交切分或单向无环的特别法分层。
+
+\section{《民法典》混合型动产担保体系的依值类型论建模}
+
+与《美国统一商法典》第九编直接抹平所有担保形式、创设单一“担保权益”（Security Interest）概念的激进做法不同，我国《民法典》采取了“设立端维持物权类型区分、顺位端实行功能主义归并”的折中路线\footnote{参见龙俊：《民法典中的动产和权利担保体系》，载《法学研究》2020年第6期，第23—26页；董学立：《〈民法典〉担保物权法的底层逻辑》，法律出版社2022年版，第89—104页。}。一般动产抵押（第395、403条）、浮动抵押（第396条）、所有权保留（第641条）与融资租赁（第745条）均自合同生效时设立，登记仅作对抗要件；动产质权（第429条）与留置权（第447条）则须以占有交付或合法占有为成立要件；至清偿顺位阶段，第414条第2款借“参照适用”将所有可登记担保物权拉入同一比较标尺。
+
+在 \texttt{Civil\allowbreak{}Code\allowbreak{}Security.lean} 中，我们按实定法构成要件定义了担保请求权记录类型 \texttt{Security\allowbreak{}Claim}（代码清单1）。每一项担保权携带权利人标识 \texttt{id}、物权类型 \texttt{kind}、主债权本金 \texttt{principal}、合同生效时点 \texttt{contract\allowbreak{}Time}、可选的统一登记时点 \texttt{regTime : Option Nat}、可选的占有移转时点 \texttt{delivTime : Option Nat}、价款优先权角色 \texttt{pmsiRole}（区分《担保制度解释》第57条第1款列明的出卖人 \texttt{.seller}、融资贷款人 \texttt{.lender}、融资租赁出租人 \texttt{.lessor} 及普通债权 \texttt{.none}），以及债务人取得标的物占有的交付时点 \texttt{collateral\allowbreak{}AcqTime}（用以核验第416条“标的物交付后十日内办理抵押登记”的宽限期不等式 $t_{\text{reg}} \le t_{\text{acq}} + 10$）。
+
+\vspace{0.25em}
+\noindent\textbf{代码清单 1（动产与功能主义担保权利类型定义，摘自 \texttt{CivilCodeSecurity.lean}）：}
+{\footnotesize
+\begin{verbatim}
+inductive SecurityKind where
+  | chattelMortgage   -- 一般动产抵押权（《民法典》第395、403条）
+  | floatingMortgage  -- 动产浮动抵押权（《民法典》第396、403、404条）
+  | retentionOfTitle  -- 所有权保留担保权益（《民法典》第641条、第414条第2款）
+  | financialLease    -- 融资租赁出租人担保权益（《民法典》第745条、第414条第2款）
+  | chattelPledge     -- 动产质权（《民法典》第425、429条）
+  | possessoryLien    -- 动产留置权（《民法典》第447、456条）
+
+structure SecurityClaim where
+  id : ClaimantId
+  label : String
+  kind : SecurityKind
+  principal : Amount
+  contractTime : Timestamp       -- 担保合同生效时点
+  regTime : Option Timestamp     -- 统一登记系统登记时点（未登记为 none）
+  delivTime : Option Timestamp   -- 占有交付时点（质权第429条、留置权第447条）
+  pmsiRole : PMSIRole            -- 购置款担保角色（第416条、解释第57条）
+  collateralAcqTime : Timestamp  -- 债务人受领标的物交付时点（10日宽限期起算点）
+\end{verbatim}
+}
+
+为避免在建模阶段预先植入学理解释倾向，我们将各条文字面规范逐一独立编码。其一，针对第403条“未经登记，不得对抗善意第三人”与《担保制度解释》第54条“知道或者应当知道已经订立抵押合同”，引入认识论知情函数 $\mathcal{E} : \text{ClaimantId} \times \text{ClaimantId} \to \mathbb{B}$，$\mathcal{E}(x,y)=\texttt{true}$ 代表主体 $x$ 取得权利时知悉或应知 $y$ 在先未公示担保合同（恶意），$\mathcal{E}(x,y)=\texttt{false}$ 代表主观善意（\texttt{IsBonaFide}）。其二，针对第404条与《担保制度解释》第56条，构建受让人记录 \texttt{BuyerAcquisition} 及判定函数 \texttt{isQualifiedBIOCB}，要求买受人在出卖人正常经营活动中支付合理价款并取得抵押财产，且未落入“购买数量明显超过一般买受人”“购买出卖人的生产设备”“订立买卖合同目的在于担保”三项除外事由。其三，分别按文义编码第414条客观登记顺位谓词 \texttt{Art414\allowbreak{}Strict\allowbreak{}Priority} 与比例清偿谓词 \texttt{Art414ProRata}、第415条登记交付时间比对谓词 \texttt{Art415\allowbreak{}Literal\allowbreak{}Time\allowbreak{}Priority}、第416条价款超级优先权谓词 \texttt{Art416LiteralPriority}，以及第456条留置权第一顺位谓词 \texttt{Art456LienPriority}。
+
+\section{五类结构性规范瑕疵与两项不可能性定理的机器证明}
+
+将上述未经人为裁剪的条文谓词置于同一证明环境中交互推演，\texttt{Conflicts\allowbreak{}And\allowbreak{}Paradoxes.lean} 严格识别并证明了五类结构性规范瑕疵（见表\ref{tab:pathologies-zh}）。
+
+\begin{table}[htbp]
+\centering
+\caption{字面或局部折中解释下《民法典》动产担保体系的五类结构性瑕疵（Lean 4 验证汇总）}
+\label{tab:pathologies-zh}
+\footnotesize
+\begin{tabularx}{\textwidth}{L{1.8cm}L{2.7cm}L{3.0cm}Y L{3.3cm}}
+\toprule
+\textbf{瑕疵类型} & \textbf{触发条文} & \textbf{违背的代数性质} & \textbf{法教义学冲突症结} & \textbf{Lean 4 定理名称} \\
+\midrule
+瑕疵一 & 第403条、第414条第1款第2项 & 非对称性（$A \succ B \land B \succ A$） & 字面第403条允许未登记 $A$ 对抗恶意已登记 $B$，第414条则令已登记 $B$ 优先于 $A$ & \texttt{pathology1\_\allowbreak{}art403\_\allowbreak{}art414\_\allowbreak{}contradiction} \\
+\addlinespace
+瑕疵二 & 第403条、主观修正版第414条 & 传递性与无环性（$A \succ B \succ C \succ A$） & 若限定善意登记者方优先于未登记抵押，遇后顺位善意登记者 $C$ 必生三方循环 & \texttt{pathology2\_\allowbreak{}subjective\_\allowbreak{}mortgage\_\allowbreak{}3cycle} \\
+\addlinespace
+瑕疵三（新发现） & 第403条、第415条、解释第54条 & 定义域断层与跨担保循环（$M_u \succ P \succ M_r \succ M_u$） & 解释第54条漏列质权人；任何允许未登记抵押对抗恶意质权的解释均破坏无环性 & \texttt{art415\_\allowbreak{}acyclic\_\allowbreak{}closure\_\allowbreak{}forbids\_\allowbreak{}unreg\_\allowbreak{}over\_\allowbreak{}pledge} \\
+\addlinespace
+瑕疵四 & 第416条、解释第57条第1款 & 非对称性（$L \succ S \land S \succ L$） & 同一设备上出卖人 PMSI 与融资银行 PMSI 均于10日内登记时互为优先 & \texttt{pathology4\_\allowbreak{}dual\_\allowbreak{}pmsi\_\allowbreak{}mutual\_\allowbreak{}priority} \\
+\addlinespace
+瑕疵五 & 第414条删改句、第415条 & 完全三分律与清算方程可解性 & 登记与交付同日发生时缺乏比例规则；且任意三方循环在不足额财产上无分配解 & \texttt{cycle\_\allowbreak{}waterfall\_\allowbreak{}impossibility} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{第403条与第414条的对抗张力及主观三方循环（瑕疵一与瑕疵二）}
+
+倘若按文义将第403条中的“第三人”解释为包含后顺位抵押权人（\texttt{Literal\allowbreak{}Art403\allowbreak{}Priority}），设甲于 $t=1$ 设立未登记动产抵押，乙明知甲之抵押合同存在（$\mathcal{E}(\text{乙},\text{甲})=\texttt{true}$）仍于 $t=2$ 签约并抢先登记，则第403条反对解释赋予甲对抗乙之效力（$\text{甲} \succ \text{乙}$），第414条第1款第2项“抵押权已经登记的先于未登记的受偿”却赋予乙优先顺位（$\text{乙} \succ \text{甲}$）。定理 \texttt{no\_\allowbreak{}asymmetric\_\allowbreak{}union\_\allowbreak{}art403\_\allowbreak{}art414} 证实二者并存直接导致反对称公理崩塌。
+
+为调和这一冲突，早期解释论中曾出现一种颇具道德感召力的折中主张（\texttt{Subjective\allowbreak{}Mortgage\allowbreak{}Priority}）：将第414条第1款第2项限缩解释为“善意已登记抵押权先于未登记抵押权受偿”。然而，美国担保法学者吉尔摩（Grant Gilmore）早在1965年便指出，主观知情关系在三人以上交易链条中缺乏传递性\footnote{See Grant Gilmore, \textit{Security Interests in Personal Property}, Vol.\ 2, Little, Brown and Company, 1965, pp.\ 1020--1034; Roderick J.\ Wood, \textit{Circular Priorities in Secured Transactions Law}, 47 Alberta Law Review 823, 828--835 (2010).}。设丙于 $t=3$ 签约并办理抵押登记，丙签约时检索统一登记系统仅见已登记的乙，对未公示的甲毫不知情（$\mathcal{E}(\text{丙},\text{甲})=\texttt{false}$）。Lean 4 在定理 \texttt{pathology2\_\allowbreak{}subjective\_\allowbreak{}mortgage\_\allowbreak{}3cycle} 中给出如下机器推导：
+{\small
+\[
+\text{甲} \succ_{\text{subj}} \text{乙}\; (\mathcal{E}(\text{乙},\text{甲}){=}\texttt{true}),\;
+\text{乙} \succ_{\text{subj}} \text{丙}\; (t_{\text{reg}}(\text{乙}){=}2 < 3{=}t_{\text{reg}}(\text{丙})),\;
+\text{丙} \succ_{\text{subj}} \text{甲}\; (\mathcal{E}(\text{丙},\text{甲}){=}\texttt{false})
+\]
+}
+\noindent 甲、乙、丙首尾相咬而成三方死循环。正是考虑到这一逻辑后果，《担保制度解释》第54条采纳了龙俊、高圣平等学者的方案，将第403条主观善意标准限缩于受让人与承租人，而在竞存抵押权人之间全面贯彻第414条纯客观登记顺位\footnote{参见最高人民法院民事审判第二庭编著：《最高人民法院民法典担保制度司法解释理解与适用》，人民法院出版社2021年版，第468—474页；高圣平、谢鸿飞、程啸：《最高人民法院民法典担保制度司法解释理解与适用》，中国法制出版社2021年版，第352—359页。}。
+
+\subsection{第415条与解释第54条遗留的动产质权盲区及全称必然性定理（瑕疵三）}
+
+《担保制度解释》第54条公布后，主流见解认为未登记动产抵押权引发的顺位循环已获圆满解决。然而，形式化类型检验暴露出一处隐蔽的体系裂缝。细读《担保制度解释》第54条全文，其列举的四类第三人依次为：（一）占有抵押财产的受让人；（二）移转占有的承租人；（三）申请保全或执行的普通债权人；（四）破产程序中的债权人。\textbf{在后受领标的物交付的动产质权人被彻底遗漏了。} 与此同时，《民法典》第415条仅规定同一财产既设抵押权又设质权的，“按照登记、交付的时间先后确定清偿顺序”。
+
+问题恰出在这里。当在先动产抵押权 $M_u$ 根本未办理登记（\texttt{regTime = none}），而抵押人随后将标的物移转占有予债权人 $P$ 设立动产质权（\texttt{delivTime = some t2}）时，登记时间与交付时间的先后比对在语法上失去定义对象（定理 \texttt{pathology3a\_\allowbreak{}art415\_\allowbreak{}unregistered\_\allowbreak{}mortgage\_\allowbreak{}gap}）。此时倘若质权人 $P$ 在受领交付时明知在先未登记抵押合同 $M_u$ 的存在（恶意），裁判者应如何适用法律？实务与学理上极易萌生一种类推思路：动产质权人系借“移转占有”取得物权，外观上与《担保制度解释》第54条第1、2项中“移转占有的受让人、承租人”如出一辙；既然恶意受让人与恶意承租人均不得对抗在先未登记抵押权人，依举轻以明重或同类相推，$M_u$ 似亦应有权对抗恶意动产质权人 $P$（即判定 $M_u \succ P$）。
+
+这种看似兼顾交易伦理的类推解释，实则会击穿《民法典》第414条与第415条联手构筑的顺位底座。如图\ref{fig:cycle-zh}(a)所示，不仅具体三方配置（未登记抵押 $M_u$、恶意质权 $P$、在后善意登记抵押 $M_r$）会重陷循环（\texttt{pathology3b\_\allowbreak{}cross\_\allowbreak{}security\_\allowbreak{}pledge\_\allowbreak{}3cycle}），我们在代码清单2中还证明了一条不依赖任何特定案件金额或特定经验假设的\textbf{全称结构必然性定理}。
+
+\begin{theorem}[第415条无环闭包全称必然性定理，\texttt{Conflicts\allowbreak{}And\allowbreak{}Paradoxes.lean}]
+\label{thm:art415-zh}
+设 $R$ 为全体担保权利集合 $\mathcal{S}$ 上的任意严格偏序关系（满足反自反性与传递性）。只要 $R$ 忠实包含《民法典》第414条客观登记顺位（\texttt{Art414\allowbreak{}Strict\allowbreak{}Priority}）与第415条登记—交付时间顺位（\texttt{Art415\allowbreak{}Literal\allowbreak{}Time\allowbreak{}Priority}），则对任意未登记可登记担保权 $m_{\mathrm{unreg}}$ 与任意已依法交付设立的动产质权 $p$，不论 $p$ 主观善意抑或恶意，恒有 $\neg R(m_{\mathrm{unreg}}, p)$。
+\end{theorem}
+
+\vspace{0.2em}
+\noindent\textbf{代码清单 2（第415条无环闭包全称必然性定理机器证明，\texttt{Conflicts\allowbreak{}And\allowbreak{}Paradoxes.lean}）：}
+{\footnotesize
+\begin{alltt}
+theorem art415_acyclic_closure_forbids_unreg_over_pledge
+    (R : SecurityClaim \(\to\) SecurityClaim \(\to\) Prop)
+    (hIrrefl : \(\forall\) x, \(\neg\) R x x) (hTrans : \(\forall\) x y z, R x y \(\to\) R y z \(\to\) R x z)
+    (h414 : \(\forall\) x y, Art414StrictPriority x y \(\to\) R x y)
+    (h415 : \(\forall\) x y, Art415LiteralTimePriority x y \(\to\) R x y)
+    (mUnreg p : SecurityClaim)
+    (hMKind : isRegistrableKind mUnreg.kind = true) (hMUnreg : mUnreg.regTime = none)
+    (hPKind : p.kind = .chattelPledge) (tDeliv : Timestamp) (hPDeliv : p.delivTime = some tDeliv) :
+    \(\neg\) R mUnreg p := by
+  intro hMuP
+  let mFuture : SecurityClaim := \{
+    id := mUnreg.id + p.id + 1, label := "Hypothetical Subsequent Registered Mortgage",
+    kind := .chattelMortgage, principal := 1, contractTime := tDeliv + 1,
+    regTime := some (tDeliv + 1), delivTime := none, pmsiRole := .none, collateralAcqTime := 0 \}
+  have hPMf : R p mFuture := h415 _ _ (Or.inr \(\langle\)hPKind, rfl, tDeliv, tDeliv + 1, hPDeliv, rfl,
+                                               Nat.lt_succ_self tDeliv\(\rangle\))
+  have hMfMu : R mFuture mUnreg := h414 _ _ \(\langle\)rfl, hMKind, Or.inr \(\langle\)rfl, hMUnreg\(\rangle\rangle\)
+  exact hIrrefl mUnreg (hTrans _ _ _ (hTrans _ _ _ hMuP hPMf) hMfMu)
+\end{alltt}
+}
+
+定理\ref{thm:art415-zh}的证明机理直指体系核心：一旦质权 $p$ 于 $t_{\text{deliv}}$ 完成占有交付，依第415条之规定，它便客观优先于任何在 $t_{\text{deliv}}+1$ 办理登记的在后动产抵押权 $m_{\text{future}}$；而依第414条第1款第2项，$m_{\text{future}}$ 又客观优先于未登记的 $m_{\text{unreg}}$。两条客观规则经传递律串联，已在逻辑上锁死了 $p \succ m_{\text{unreg}}$ 的唯一方向。质言之，在《民法典》第415条将“占有交付”与“抵押登记”置于同一客观时间轴加以比对的那一刻起，质权的交付公示便获得了与抵押登记完全等价的客观优先效力，再无容留第403条主观善恶判断的余地。
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.97\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\footnotesize,
+    cnode/.style={rectangle, draw, rounded corners=3pt, thick, align=center, minimum width=3.1cm, minimum height=0.9cm, inner sep=4pt},
+    badarr/.style={-{Stealth[length=5pt]}, very thick, draw=ptred!85!black},
+    goodarr/.style={-{Stealth[length=5pt]}, very thick, draw=ptgreen!80!black}
+]
+\node[font=\footnotesize\bfseries] at (-4.4, 2.35) {（a）类推适用主观善意标准诱发的跨担保死循环};
+\node[cnode, fill=ptyellow!18, draw=ptyellow!80!black] (mu1) at (-4.4, 1.25)
+  {未登记动产抵押 $M_u$\\[-1pt]{\scriptsize $t_c=1,\; \text{reg}=\texttt{none}$}};
+\node[cnode, fill=ptred!12, draw=ptred!80!black] (p1) at (-7.4, -1.05)
+  {知情恶意动产质权 $P$\\[-1pt]{\scriptsize $t_{\mathrm{deliv}}=2,\; \mathcal{E}(P,M_u)=\texttt{true}$}};
+\node[cnode, fill=ptblue!12, draw=ptblue!80!black] (mr1) at (-1.4, -1.05)
+  {善意登记动产抵押 $M_r$\\[-1pt]{\scriptsize $t_{\mathrm{reg}}=3,\; \mathcal{E}(M_r,M_u)=\texttt{false}$}};
+
+\draw[badarr] (mu1.south west) -- node[left=3pt, align=right, font=\scriptsize] {第403条主观类推\\$M_u \succ P$} (p1.north);
+\draw[badarr] (p1.east) -- node[above=2pt, font=\scriptsize] {第415条（$2 < 3$）} (mr1.west);
+\draw[badarr] (mr1.north) -- node[right=3pt, align=left, font=\scriptsize] {第414条第1款第2项\\$M_r \succ M_u$} (mu1.south east);
+
+\draw[dashed, thick, draw=ptgrey] (0.95, -1.85) -- (0.95, 2.55);
+
+\node[font=\footnotesize\bfseries] at (4.95, 2.35) {（b）3S-SLPA 客观公示闭包下的严格弱序链};
+\node[cnode, fill=ptgreen!15, draw=ptgreen!80!black] (p2) at (4.95, 1.3)
+  {已交付动产质权 $P$（第一顺位）\\[-1pt]{\scriptsize $\Phi_\pi(P) = (2, 0, 2)$}};
+\node[cnode, fill=ptblue!12, draw=ptblue!80!black] (mr2) at (4.95, -0.05)
+  {已登记动产抵押 $M_r$（第二顺位）\\[-1pt]{\scriptsize $\Phi_\pi(M_r) = (2, 0, 3)$}};
+\node[cnode, fill=ptgrey!20, draw=black!55] (mu2) at (4.95, -1.4)
+  {未登记动产抵押 $M_u$（第三顺位）\\[-1pt]{\scriptsize $\Phi_\pi(M_u) = (3, 0, 0)$}};
+
+\draw[goodarr] (p2.south) -- node[right=3pt, font=\scriptsize] {同层比时点：$(2,0,2) <_{\mathrm{lex}} (2,0,3)$} (mr2.north);
+\draw[goodarr] (mr2.south) -- node[right=3pt, font=\scriptsize] {跨层比公示：$\text{Tier } 2 < \text{Tier } 3$} (mu2.north);
+\end{tikzpicture}%
+}
+\caption{瑕疵三跨担保顺位拓扑对比：（a）主观恶意抗辩诱发无解循环；（b）3S-SLPA 导出唯一严格弱序有向无环图}
+\label{fig:cycle-zh}
+\end{figure}
+
+\subsection{双购置款优先权互锁矛盾与循环顺位清算不可能性定理（瑕疵四与瑕疵五）}
+
+第四处瑕疵出现在《民法典》第416条与《担保制度解释》第57条的交汇处。第416条规定十日内登记的购置款抵押权“优先于抵押物买受人的其他担保物权人受偿，但是留置权人除外”；《担保制度解释》第57条第1款则将该特权扩及保留所有权出卖人（第1项）、价款融资贷款人（第2项）及融资租赁出租人（第3项）\footnote{参见谢鸿飞：《价款债权抵押权的运行机理与规则构造》，载《清华法学》2020年第3期，第51—70页。}。实务中若买受人购置高价设备（$t_{\text{acq}}=10$），由银行 $L$ 提供四成首付贷款并于第3日办理抵押登记（$t_{\text{reg}}=13$），由出卖人 $S$ 就六成尾款保留所有权并于第6日办理登记（$t_{\text{reg}}=16$），则 $L$ 与 $S$ 均系十日宽限期内完备公示的价款担保权人，且均非留置权人。因第416条但书仅排除了留置权人而未排除同物上的其他合格价款担保权人，字面谓词同时导出 $L \succ S$ 与 $S \succ L$（定理 \texttt{pathology4\_\allowbreak{}dual\_\allowbreak{}pmsi\_\allowbreak{}mutual\_\allowbreak{}priority}）。反观比较法，《美国统一商法典》第9-324(g)(1)条专门规定出卖人 PMSI 优先于贷款人 PMSI，我国现行条文则留下了规则空白。
+
+第五处瑕疵关乎同粒度时间戳与循环清算的可解性。原《物权法》第199条第1项曾设有已登记抵押权“顺序相同的，按照债权比例清偿”之规定，《民法典》第414条第1款第1项予以删去，第415条亦未置同日竞存规则。当电子登记（精确至秒）与现实占有交付（举证往往仅精确至日，如收货单日期 $t=5$）落在同一最小可证明时间单位内时，字面第415条产生三分律缺口（定理 \texttt{pathology5\_\allowbreak{}simultaneous\_\allowbreak{}timestamp\_\allowbreak{}gap}）。此外，针对“即便发生三方顺位循环，执行法院仍可按某种折中公式分配变价款”的经验设想，我们在 Lean 4 中证明了如下一般不可能性定理。
+
+\begin{theorem}[循环顺位清算分配不可能性定理，\texttt{Conflicts\allowbreak{}And\allowbreak{}Paradoxes.lean}]
+\label{thm:econ-zh}
+设三项有效担保债权本金满足 $d_1, d_2, d_3 > 0$ 且处于循环顺位 $1 \succ 2 \succ 3 \succ 1$。对于满足 $0 < V < d_1 + d_2 + d_3$ 的任意担保物拍卖、变卖价款 $V \in \mathbb{N}$，不存在任何非负分配向量 $(p_1, p_2, p_3) \in \mathbb{N}^3$ 同时满足资金耗尽条件（$p_1 + p_2 + p_3 = V$）与严格优序清偿条件（$(p_2 > 0 \Rightarrow p_1 = d_1) \land (p_3 > 0 \Rightarrow p_2 = d_2) \land (p_1 > 0 \Rightarrow p_3 = d_3)$）。
+\end{theorem}
+
+证明十分简明：因 $p_1+p_2+p_3=V>0$，三者中必有一项严格大于零；无论哪一项大于零，严格优序条件都会沿循环链逆向迫使前手全额受偿，最终导出 $p_1=d_1, p_2=d_2, p_3=d_3$ 同时成立，即 $V = d_1+d_2+d_3$，与担保财产不足额的前提直接相悖。可见，在担保物权唯一发挥制度实益的责任财产不足额区间内，顺位循环意味着执行分配方程组在代数上恒无解。
+
+\section{三阶分离顺位代数（3S-SLPA）与第409条顺位变更验证}
+
+\subsection{从二元混同到三阶正交解耦：3S-SLPA 的规范构造}
+
+梳理前述五类瑕疵可以发现，担保竞存规则之所以屡生循环，根源在于将“标的物转让后的物权追及判断”“法定清偿顺位排定”与“当事人意定顺位让与”三个不同维度的法律评价压缩在了同一个二元关系平面上。在模块 \texttt{Verified\allowbreak{}Repair.lean} 中，本文提出\textbf{“三阶分离与分层字典序顺位代数”（Three-Stage Separation and Stratified Lexicographic Priority Algebra, 3S-SLPA）}，将三者严格解耦为前后相续的三个运算阶段。
+
+第一阶为\textbf{物权负担追及与涤除过滤器}（\texttt{encumbrance\allowbreak{}Survives\allowbreak{}Transfer}），仅处理“动产经买卖或租赁流转后，原担保物权是否继续附着于标的物”的一对一归属问题。买受人凡符合《民法典》第404条且未触发《担保制度解释》第56条三项除外情形者（\texttt{isQualifiedBIOCB = true}），即便在先抵押权业已登记，追及力亦归于消灭（定理 \texttt{stage1\_\allowbreak{}biocb\_\allowbreak{}extinguishes\_\allowbreak{}registered\_\allowbreak{}mortgage}）；若所购系出卖人生产设备（解释第56条第2项），则已登记抵押权继续存续（定理 \texttt{stage1\_\allowbreak{}spc56\_\allowbreak{}equipment\_\allowbreak{}preserves\_\allowbreak{}prior\_\allowbreak{}registered\_\allowbreak{}mortgage}）。对于非正常经营买受人或承租人，则依第403条及解释第54条第1、2项检验其主观善恶。\textbf{主观知情变量 $\mathcal{E}$ 的规范使命至此终结，绝不流入后续债权竞存阶段。}
+
+第二阶为\textbf{法定客观分层字典序顺位瀑布}（\texttt{SLPAPriority}）。对经第一阶过滤后仍共同附着于标的物上的有效担保权，引入双 PMSI 序位政策参数 $\pi \in \{\texttt{timeOrder}, \texttt{sellerFirst}\}$（前者对应解释论下回归第414条按登记先后排序，后者对应立法论下赋予出卖人及出租人 PMSI 优先于贷款人 PMSI 之地位），将每项权利 $c$ 映射至三维自然数秩向量 $\Phi_\pi(c) \in \mathbb{N}^3$（按字典序越小越优先）：
+{\small
+\[
+\Phi_\pi(c) = \begin{cases}
+(0,\; 0,\; 0), & \text{有效留置权（第456条，Tier 0）}; \\[2pt]
+(1,\; \sigma_\pi(c),\; t_{\text{reg}}(c)), & \text{非留置权且10日内登记之合格 PMSI（第416条，Tier 1）}; \\[2pt]
+(2,\; 0,\; t_{\text{pub}}(c)), & \text{其他已公示担保权（登记担保或已交付质权，Tier 2）}; \\[2pt]
+(3,\; 0,\; 0), & \text{未公示可登记担保权（第414条第1款第3项，Tier 3）}.
+\end{cases}
+\]
+}
+\noindent 式中 $\sigma_{\texttt{timeOrder}}(c)=0$；在 $\pi=\texttt{sellerFirst}$ 下，出卖人或出租人 PMSI 取 $\sigma_\pi(c)=0$，贷款人 PMSI 取 $\sigma_\pi(c)=1$；统一公示时点 $t_{\text{pub}}(c)$ 对可登记担保取登记时间，对动产质权取交付时间。严格优序定义为 $c_1 \succ_\pi c_2 \iff \Phi_\pi(c_1) <_{\text{lex}} \Phi_\pi(c_2)$，同顺位比例清偿等价类定义为 $c_1 \approx_\pi c_2 \iff \Phi_\pi(c_1) = \Phi_\pi(c_2)$。
+
+第三阶为\textbf{《民法典》第409条第1款意定顺位变更的相对份额置换算子}（\texttt{art409\allowbreak{}CarveOut\allowbreak{}Swap}）。《民法典》第409条第1款允许抵押权人协议变更抵押权顺位，但强调“未经其他抵押权人书面同意的，不得对其他抵押权人产生不利影响”\footnote{参见程啸：《担保物权研究》（第2版），中国人民大学出版社2019年版，第412—418页（辨析抵押权顺位变更之“绝对效力说”与“相对效力/份额置换说”）。}。在比较担保法上，倘若在先顺位人 $c_1$ 与末顺位人 $c_3$ 未经中间顺位人 $c_2$ 同意而协议互换顺位，若将其直接建模为二元序关系的翻转（令 $c_3 \succ' c_1$），定理 \texttt{naive\_\allowbreak{}subordination\_\allowbreak{}flip\_\allowbreak{}induces\_\allowbreak{}3cycle} 证明其必与 $c_1 \succ c_2 \succ c_3$ 构成三方循环。反之，若将其置于第二阶客观瀑布算出基准分配额 $(p_1, p_2, p_3)$ 之后，仅提取协议双方所得份额总和 $P_{13} = p_1 + p_3$，优先向 $c_3$ 拨付 $p'_3 = \min(P_{13}, d_3)$，余款 $p'_1 = P_{13} - p'_3$ 归 $c_1$，中间人分配额维持 $p'_2 = p_2$ 不变，即可在避免顺位循环的同时精准落实第409条第1款但书。
+
+\subsection{完备性元定理群、计算验算与规范修补建议}
+
+Lean 4 内核对 3S-SLPA 的二、三阶性质给出了完整验证。
+
+\begin{theorem}[3S-SLPA 完备性、资金守恒与第409条非不利影响定理]
+\label{thm:slpa-zh}
+对任意策略 $\pi \in \{\texttt{timeOrder}, \texttt{sellerFirst}\}$：
+\begin{enumerate}
+  \item \textbf{任意有限步无环与完全三分律（\texttt{slpa\_\allowbreak{}no\_\allowbreak{}k\_\allowbreak{}cycle}, \texttt{slpa\_\allowbreak{}trichotomy}）}：$\succ_\pi$ 满足反自反、非对称与传递性，不存在任何长度 $k \ge 1$ 的有向环；任意两项权利必满足 $(a \succ_\pi b) \lor (a \approx_\pi b) \lor (b \succ_\pi a)$，同粒度公示时间戳与复数未登记担保均自动归入比例清偿等价类 $\approx_\pi$；
+  \item \textbf{实定法全面忠实与瀑布守恒（\texttt{slpa\_\allowbreak{}fidelity\_\allowbreak{}*}, \texttt{waterfall\_\allowbreak{}two\_\allowbreak{}tier\_\allowbreak{}strict\_\allowbreak{}priority}）}：严格满足第456条、第416条、第414条及第415条全部客观顺位要求（含已交付质权客观优先于未登记抵押权），清算总额不超变价款 $V$ 且严格贯彻在先层级足额受偿原则；
+  \item \textbf{第409条第1款份额置换四重不变量（\texttt{art409\_\allowbreak{}carveout\_\allowbreak{}soundness}）}：对任意本金 $d_i$ 与满足 $p_i \le d_i$ 的基准分配向量，经 \texttt{art409\allowbreak{}CarveOut\allowbreak{}Swap} 变换后的 $(p'_1, p'_2, p'_3)$ 恒满足：（a）未同意中间人零不利影响 $p'_2 = p_2$；（b）总资金精确守恒 $p'_1+p'_2+p'_3 = p_1+p_2+p_3$；（c）受偿额不超本金上界 $p'_i \le d_i$；（d）让与双方内部严格实现优先清偿（$p'_1 > 0 \Rightarrow p'_3 = d_3$）。
+\end{enumerate}
+\end{theorem}
+
+运行可执行验算套件 \texttt{lake exe prclaw\_demo}，六组典型争议场景（含《担保制度解释》第54条第3、4项破产与执行过滤开关）的核验结果列于表\ref{tab:eval-zh}。可以看到，场景2中恶意动产质权 $P$ 因公示完成于 $t=2$ 而优先于 $t=3$ 的登记抵押 $C$ 及未登记抵押 $A$ 受偿，彻底阻断了跨担保死循环；场景3量化揭示了双 PMSI 在两种政策参数下高达20万元（占变价款四分之一）的利益转移；场景6则直观印证了无论末顺位债权 $d_3$ 大于（150万元）或小于（60万元）首顺位基准受偿额（100万元），中间顺位抵押权人 $M_2$ 的80万元受偿额均毫发无损。
+
+\begin{table}[htbp]
+\centering
+\caption{可执行引擎 \texttt{prclaw\_demo} 对六组典型动产担保争议的验算输出（单位：万元）}
+\label{tab:eval-zh}
+\footnotesize
+\begin{tabularx}{\textwidth}{L{3.0cm}L{1.05cm}Y L{4.65cm}}
+\toprule
+\textbf{典型司法场景} & \textbf{变价款} & \textbf{竞存担保权配置（本金与时点参数）} & \textbf{验证秩 / 算子输出清偿向量} \\
+\midrule
+场景1：四层级叠合竞存（第396/403/416/456条） & 300 & 登记浮动抵押 $A$(200, $t_{\text{reg}}{=}1$)；未登记抵押 $B$(80)；所有权保留 PMSI $C$(150, $t_{\text{acq}}{=}10, t_{\text{reg}}{=}15$)；留置权 $D$(30) & $D[(0,0,0)] \mapsto 30$；$C[(1,0,15)] \mapsto 150$；$A[(2,0,1)] \mapsto 120$；$B[(3,0,0)] \mapsto 0$ \\
+\addlinespace
+场景2：恶意质权介入（第403/414/415条） & 150 & 未登记抵押 $A$(100, $t_c{=}1$)；知情恶意质权 $P$(100, $t_{\text{deliv}}{=}2$)；善意登记抵押 $C$(100, $t_{\text{reg}}{=}3$) & $P[(2,0,2)] \mapsto 100$；$C[(2,0,3)] \mapsto 50$；$A[(3,0,0)] \mapsto 0$（阻断跨担保循环） \\
+\addlinespace
+场景3：双 PMSI 竞存（解释第57条第1款） & 80 & 首付贷款银行 PMSI $L$(40, $t_{\text{reg}}{=}13$)；赊销出卖人 PMSI $S$(60, $t_{\text{reg}}{=}16$)，均于 $t{=}10$ 交付 & \texttt{timeOrder}：$L \mapsto 40,\; S \mapsto 40$ \newline \texttt{sellerFirst}：$S \mapsto 60,\; L \mapsto 20$ \\
+\addlinespace
+场景4：同日公示与破产过滤（解释第54条第4项） & 260 & 同日登记抵押 $M$(100, $t{=}5$)与交付质权 $P$(100, $t{=}5$)；未登记抵押 $A$(100)与未登记融资租赁 $E$(300) & \textbf{普通执行}：$M{\mapsto}100, P{\mapsto}100, A{\mapsto}15, E{\mapsto}45$ \newline \textbf{破产程序}：$M{\mapsto}100, P{\mapsto}100$，余60归破产财团 \\
+\addlinespace
+场景5：第一阶买受人过滤（第404条、解释第56条） & — & 已登记浮动抵押权分别向普通库存买受人与生产设备买受人主张追及 & 库存买受人：负担涤除（\texttt{false}） \newline 生产设备买受人：负担存续（\texttt{true}） \\
+\addlinespace
+场景6：第三阶顺位让与（第409条第1款） & 180 & 基准分配 $(p_1{=}100, p_2{=}80, p_3{=}0)$，$M_1$ 未经 $M_2$ 同意让与顺位予 $M_3$ & 若 $d_3{=}150$：$(0,\; \mathbf{80},\; 100)$ \newline 若 $d_3{=}60$：$(40,\; \mathbf{80},\; 60)$（$M_2$ 恒定不受损） \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+诚然，形式化模型自有其方法论界限：\texttt{PRCLaw} 聚焦于单一动产上的权利竞存，尚未纳入《民法典》第392条物保与人保混合共同担保的多标的物追偿分摊；同时，系统将“是否知情”“合理价款”等经证据法认定的事实作为布尔输入，并不替代审判实践中的举证责任分配与自由心证。但在成文法规范推理的演绎层面上，上述机器证明足以支撑三项明确的制度修补建议：第一，在《担保制度解释》第54条中增设第5项，明确规定未登记动产抵押权人不得以在后动产质权人设立质权时知悉抵押合同为由主张优先受偿，以此在实定法上闭合定理\ref{thm:art415-zh}揭示的跨担保循环漏洞；第二，就第416条双购置款担保竞存，现行解释论宜明确排除同物合格价款担保权人互用第416条而回归第414条按登记先后受偿（\texttt{timeOrder}），未来修法则可参酌《美国统一商法典》第9-324(g)(1)条赋予直接供给标的物的出卖人或出租人第一子顺位（\texttt{sellerFirst}）；第三，就第415条登记与交付处于同一最小可证明时间单位（如同日）而无法区分先后的情形，恢复比例清偿兜底规则，并对第409条第1款顺位变更统一采纳第三阶相对份额置换算子裁判。
+
+\section{结语：迈向逻辑可证伪的计算法教义学}
+
+法教义学并非排斥形式逻辑的经验技艺，计算法学亦不止于裁判文书的概率拟合。通过将《立法法》冲突裁决元规则与《民法典》动产担保顺位条款置入交互式定理证明器 Lean 4 的可信内核，本文尝试展示一种“逻辑可证伪的计算法教义学”作业方式：法学学者提出的任何一项体系解释方案，均应像数学猜想一样接受全称量化状态空间上的无矛盾性与无环性检验。定理证明器并不会越俎代庖地替立法者决定究竟应当偏护融资银行还是赊销出卖人——\texttt{timeOrder} 与 \texttt{sellerFirst} 在定理\ref{thm:slpa-zh}下皆属逻辑自洽的严格弱序，取舍端赖经济社会政策衡量；但它能够以不容含糊的演绎证明标示出那些一旦踏入便会令整套清偿秩序陷入循环死锁的逻辑禁区。在法典化后的精细释法时代，以形式证明勘定解释论的逻辑边界，再以价值衡量充实边界内的制度决断，或许正是计算法学与部门法教义学深度汇流的生命力所在。
+
+\end{document}

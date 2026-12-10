@@ -1,0 +1,91 @@
+\documentclass[UTF8,zihao=-4,a4paper]{ctexart}
+\usepackage[top=2.54cm,bottom=2.54cm,left=2.6cm,right=2.6cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setmonofont{Consolas}[Scale=0.84]
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=NavyBlue]{hyperref}
+\linespread{1.42}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+\thispagestyle{empty}
+
+\begin{center}
+  {\zihao{4}\heiti 《交大法学》投稿独立作者信息页（Title Page）}\\[0.3em]
+  {\zihao{5}\kaishu （供双向匿名审稿系统单独上传，匿名正文请见 \texttt{chinese\_paper\_blind.pdf}）}
+\end{center}
+
+\vspace{0.6em}
+\hrule height 0.8pt
+\vspace{1.0em}
+
+\begin{center}
+  {\zihao{3}\heiti 《民法典》动产担保竞存顺位的形式化验证与漏洞修补}\\[0.45em]
+  {\zihao{4}\kaishu ——基于交互式定理证明器 Lean 4 的体系检验}
+\end{center}
+
+\vspace{0.8em}
+
+\noindent{\heiti 一、作者与通讯联络信息}
+
+\vspace{0.4em}
+\noindent
+\begin{tabularx}{\textwidth}{L{3.3cm}Y}
+\toprule
+\textbf{信息项目} & \textbf{详细内容} \\
+\midrule
+作者姓名（独著） & 柯晨皓（第一作者兼通讯作者） \\
+\addlinespace
+英文姓名拼写 & Chenhao Ke \\
+\addlinespace
+所属机构与校区 & 中山大学深圳校区（Sun Yat-sen University, Shenzhen Campus） \\
+\addlinespace
+通讯地址与邮编 & 广东省深圳市光明区公常路66号中山大学深圳校区（邮编：518107） \\
+\addlinespace
+电子邮箱（E-mail） & \href{mailto:kechh6@mail2.sysu.edu.cn}{\texttt{kechh6@mail2.sysu.edu.cn}} \\
+\addlinespace
+ORCID 学术标识码 & \url{https://orcid.org/0009-0007-6829-549X} \\
+\addlinespace
+拟投栏目建议 & 计算法学 ／ 民商法学 \\
+\addlinespace
+基金资助说明 & 无外部专项科研基金资助 \\
+\addlinespace
+形式化代码开源仓库 & \url{https://github.com/vespertinewater/PRCLaw}（Lean 4 v4.36.0，零 \texttt{sorry} 内核验证通过） \\
+\bottomrule
+\end{tabularx}
+
+\vspace{1.1em}
+\noindent{\heiti 二、中文摘要与关键词（239汉字，严守300字上限）}
+
+\vspace{0.35em}
+{\zihao{5}\kaishu
+\noindent{\heiti 摘\hspace{1em}要：}《民法典》动产担保制度兼采登记对抗与功能主义顺位规则，条文竞合的逻辑闭合性有待严格检验。引入依值类型定理证明器 Lean 4 对《立法法》冲突元规则与《民法典》担保规范群建模后发现：同法典同时表决使新法优位规则虚化；《担保制度解释》第54条漏列动产质权人，而任何允许未登记动产抵押对抗恶意质权的解释均破坏第414条与第415条的传递无环性；双购置款担保在字面第416条下自指互锁；三方循环顺位在任意不足额变价款上均无优序分配解。据此构建“三阶分离顺位代数”（3S-SLPA），将物权追及涤除、客观字典序清偿与第409条第1款相对份额置换逐阶解耦，经机器证明可实现严格弱序完备与资金守恒。
+
+\vspace{0.3em}
+\noindent{\heiti 关键词：}计算法学；《民法典》动产担保；顺位循环；交互式定理证明；Lean 4
+}
+
+\vspace{1.0em}
+\noindent{\heiti 三、英文标题、摘要与关键词}
+
+\vspace{0.35em}
+{\zihao{5}
+\noindent\textbf{Title:} Formal Verification and Gap Repair of Movable Security Priorities in the PRC Civil Code: A System Audit Based on the Lean 4 Theorem Prover\\[0.2em]
+\textbf{Author:} Chenhao Ke (Sun Yat-sen University, Shenzhen Campus, Shenzhen 518107, China)\\[0.2em]
+\textbf{Key Words:} Computational Law; PRC Civil Code; Movable Security Interests; Circular Priority; Lean 4
+}
+
+\vspace{1.0em}
+\noindent{\heiti 四、学术规范与双盲匿名核查声明}
+
+\vspace{0.3em}
+{\zihao{5}
+\noindent 本稿系作者独立完成的原创性学术研究成果，未曾以任何语种公开发表，亦未一稿多投。配套提交的匿名审稿正文（\texttt{chinese\_paper\_blind.pdf}）已全面隐去作者姓名、所在院校及个人代码仓库标识；文中引用的全部形式化定理与6组典型司法场景验算结果均可通过 \texttt{lake build} 与 \texttt{lake exe prclaw\_demo} 独立复现。
+}
+
+\end{document}

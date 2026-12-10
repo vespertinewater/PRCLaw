@@ -1,0 +1,73 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[top=2.1cm,bottom=2.1cm,left=2.4cm,right=2.4cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{Consolas}[Scale=0.84]
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\emergencystretch=3em
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=NavyBlue,urlcolor=NavyBlue]{hyperref}
+
+\definecolor{sprule}{HTML}{335C85}
+\linespread{1.18}
+\setlength{\parindent}{0pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+\thispagestyle{empty}
+
+\noindent{\footnotesize\sffamily\color{sprule}\textbf{ARTIFICIAL INTELLIGENCE AND LAW (SPRINGER NATURE)}\hfill SEPARATE TITLE PAGE}\\[2pt]
+{\color{sprule}\hrule height 1.1pt}
+\vspace{1.1em}
+
+{\raggedright
+{\LARGE\bfseries Machine-Checked Jurisprudence for Codified Civil Law: Statutory Conflict Meta-Rules and Movable Security Priority Paradoxes in Lean 4\par}
+}
+
+\vspace{1.0em}
+
+\begin{tabularx}{\textwidth}{L{4.0cm}Y}
+\toprule
+\textbf{Manuscript Metadata} & \textbf{Details} \\
+\midrule
+\textbf{Author (Sole Author)} & \textbf{Chenhao Ke} (First Author and Corresponding Author) \\
+\addlinespace
+\textbf{Affiliation} & Sun Yat-sen University, Shenzhen Campus, Shenzhen 518107, Guangdong, China \\
+\addlinespace
+\textbf{Corresponding E-mail} & \href{mailto:kechh6@mail2.sysu.edu.cn}{\texttt{kechh6@mail2.sysu.edu.cn}} \\
+\addlinespace
+\textbf{ORCID iD} & \url{https://orcid.org/0009-0007-6829-549X} \\
+\addlinespace
+\textbf{Target Journal} & \textit{Artificial Intelligence and Law} (Springer Nature, ISSN 0924-8463) \\
+\addlinespace
+\textbf{Article Type} & Original Paper ( accompanied by blinded manuscript \texttt{english\_paper\_blind.pdf} ) \\
+\addlinespace
+\textbf{Code Repository URL} & \url{https://github.com/vespertinewater/PRCLaw} (Lean 4 v4.36.0; zero \texttt{sorry}, zero custom axioms) \\
+\bottomrule
+\end{tabularx}
+
+\vspace{1.1em}
+\textbf{Abstract}\\[0.3em]
+Codified civil-law statutes aspire to deductive coherence, yet legal transplantation across Civilian and Common Law traditions frequently introduces latent contradictions, circular priorities, and domain omissions that escape doctrinal commentary, logic programs, and large language models. To the best of our knowledge, this study presents \texttt{PRCLaw}, the first machine-checked formalization of Chinese statutory law in the dependent-type theorem prover Lean~4. The formalization pairs macro-level conflict meta-rules of the 2023-amended \textit{PRC Legislation Law} (Arts.\ 98--106, 119) with micro-level movable and functional security priority rules of the \textit{PRC Civil Code} (Arts.\ 395--396, 403--404, 409, 414--416, 429, 447, 456, 641, 745) and the \textit{Supreme People's Court Security System Interpretation} (Arts.\ 54, 56--57). We prove the vacuity of \textit{lex posterior} inside a simultaneously enacted code, uncover an unaddressed cross-security gap between Art.\ 415 and Judicial Interpretation Art.\ 54 regarding subsequent \textit{mala fide} chattel pledgees, and establish both a Universal Acyclicity Necessity Theorem and an Economic Liquidation Impossibility Theorem. Finally, we construct and verify the Three-Stage Separation and Stratified Lexicographic Priority Algebra (3S-SLPA), uniting Stage-1 \textit{in rem} buyer cut-off, Stage-2 $\mathbb{N}^3$ waterfall ranking, and Stage-3 Art.\ 409(1) contractual subordination carve-outs in the Lean~4 kernel.
+
+\vspace{0.6em}
+\textbf{Keywords:} Computational law $\cdot$ Interactive theorem proving $\cdot$ Lean 4 $\cdot$ Normative systems $\cdot$ Circular priority $\cdot$ Secured transactions $\cdot$ PRC Civil Code
+
+\vspace{1.1em}
+{\color{black!35}\hrule height 0.5pt}
+\vspace{0.8em}
+
+{\large\bfseries Statements and Declarations\par}
+\vspace{0.45em}
+
+\textbf{Funding:} The author did not receive support from any external organization for the submitted work.\\[0.35em]
+\textbf{Competing Interests:} The author declares no financial or non-financial competing interests relevant to the content of this article.\\[0.35em]
+\textbf{Author Contributions:} Chenhao Ke conceived the study, designed and verified the Lean~4 formalization (\texttt{PRCLaw}), conducted the doctrinal analysis, and wrote and revised the manuscript.\\[0.35em]
+\textbf{Data and Code Availability:} The complete Lean~4 (v4.36.0) mechanization \texttt{PRCLaw} (\texttt{LegislationLaw.lean}, \texttt{Civil\allowbreak{}Code\allowbreak{}Security.lean}, \texttt{Conflicts\allowbreak{}And\allowbreak{}Paradoxes.lean}, \texttt{VerifiedRepair.lean}, and \texttt{Main.lean}) is publicly available at \url{https://github.com/vespertinewater/PRCLaw}.
+
+\end{document}

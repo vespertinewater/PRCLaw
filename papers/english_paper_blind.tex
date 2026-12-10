@@ -1,0 +1,596 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[top=2.45cm,bottom=2.45cm,left=2.5cm,right=2.5cm,headheight=14pt]{geometry}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setCJKmainfont{SimSun}
+\setCJKsansfont{SimHei}
+\setCJKmonofont{FangSong}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{Consolas}[Scale=0.83]
+
+\usepackage{alltt}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage[colorlinks=true,linkcolor=NavyBlue,citecolor=NavyBlue,urlcolor=NavyBlue]{hyperref}
+
+% Paul Tol colorblind-safe palette
+\definecolor{ptblue}{HTML}{4477AA}
+\definecolor{ptcyan}{HTML}{66CCEE}
+\definecolor{ptgreen}{HTML}{228833}
+\definecolor{ptred}{HTML}{EE6677}
+\definecolor{ptyellow}{HTML}{CCBB44}
+\definecolor{ptgrey}{HTML}{BBBBBB}
+\definecolor{sprule}{HTML}{335C85}
+
+% Springer Nature / Artificial Intelligence and Law single-column typography
+\linespread{1.15}
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{0pt}
+\emergencystretch=3em
+\widowpenalty=10000
+\clubpenalty=10000
+\predisplaypenalty=10000
+
+\captionsetup{font=small,labelfont=bf,labelsep=space}
+\setlist[enumerate]{nosep,topsep=3pt,itemsep=2pt,leftmargin=1.8em}
+\setlist[itemize]{nosep,topsep=3pt,itemsep=2pt,leftmargin=1.6em}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% Flush-left numbered Springer section headings without extra packages
+\makeatletter
+\renewcommand\section{\@startsection {section}{1}{\z@}%
+  {-2.6ex \@plus -0.6ex \@minus -0.2ex}%
+  {1.2ex \@plus 0.2ex}%
+  {\normalfont\large\bfseries\raggedright}}
+\renewcommand\subsection{\@startsection {subsection}{2}{\z@}%
+  {-2.0ex \@plus -0.4ex \@minus -0.2ex}%
+  {0.8ex \@plus 0.2ex}%
+  {\normalfont\normalsize\bfseries\raggedright}}
+\renewcommand\subsubsection{\@startsection {subsubsection}{3}{\z@}%
+  {-1.5ex \@plus -0.3ex \@minus -0.1ex}%
+  {0.5ex \@plus 0.1ex}%
+  {\normalfont\normalsize\itshape\raggedright}}
+\makeatother
+
+% Running headers (Springer Artificial Intelligence and Law style)
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{black!65}\textit{Artificial Intelligence and Law} --- Anonymized Review Manuscript}
+\fancyhead[R]{\footnotesize\color{black!65}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+% Helper macro for Springer spbasic hanging-indent reference items
+\newcommand{\spbib}[1]{\par\noindent\hangindent=1.5em\hangafter=1 #1\par\vspace{2.5pt}}
+
+\begin{document}
+\thispagestyle{plain}
+
+% ==================== Springer Nature / AI & Law Title Block ====================
+\noindent{\footnotesize\sffamily\color{sprule}\textbf{ARTIFICIAL INTELLIGENCE AND LAW}\hfill ORIGINAL PAPER (DOUBLE-BLIND REVIEW)}\\[2pt]
+{\color{sprule}\hrule height 1.1pt}
+\vspace{1.1em}
+
+{\raggedright
+{\LARGE\bfseries Machine-Checked Jurisprudence for Codified Civil Law: Statutory Conflict Meta-Rules and Movable Security Priority Paradoxes in Lean 4\par}
+\vspace{0.75em}
+{\normalsize\bfseries [Author Names and Affiliations Anonymized for Double-Blind Peer Review]\par}
+\vspace{0.25em}
+{\footnotesize\color{black!75}Mechanized Artifact: \texttt{PRCLaw} (Lean 4 v4.36.0; 100\% Kernel-Checked, Zero \texttt{sorry}, Zero Custom Axioms)\par}
+}
+
+\vspace{0.85em}
+{\color{black!35}\hrule height 0.5pt}
+\vspace{0.75em}
+
+\noindent\textbf{Abstract}\hspace{0.6em}
+Codified civil-law statutes aspire to deductive coherence, yet legal transplantation across Civilian and Common Law traditions frequently introduces latent contradictions, circular priorities, and domain omissions that escape doctrinal commentary, logic programs, and large language models. To the best of our knowledge, this study presents \texttt{PRCLaw}, the first machine-checked formalization of Chinese statutory law in the dependent-type theorem prover Lean~4. The formalization pairs macro-level conflict meta-rules of the 2023-amended \textit{PRC Legislation Law} (Arts.\ 98--106, 119) with micro-level movable and functional security priority rules of the \textit{PRC Civil Code} (Arts.\ 395--396, 403--404, 409, 414--416, 429, 447, 456, 641, 745) and the \textit{Supreme People's Court Security System Interpretation} (Arts.\ 54, 56--57). At the macro layer, we verify that the constitutional norm hierarchy forms a strict partial order with two institutional antichains, prove asymmetry failure under ``new general versus old special'' cross-conflicts, and establish the vacuity of \textit{lex posterior} inside a simultaneously enacted code. At the micro layer, we machine-check five structural pathologies arising where registration-opposability (Art.\ 403) meets functionalist notice-filing (Arts.\ 414--416). We uncover an unaddressed cross-security gap between Art.\ 415 and Judicial Interpretation Art.\ 54 regarding subsequent \textit{mala fide} chattel pledgees and prove a Universal Acyclicity Necessity Theorem: no strict partial order extending Arts.\ 414 and 415 can rank an unregistered chattel mortgage ahead of a delivered pledge. We further prove an Economic Liquidation Impossibility Theorem showing that any three-party priority cycle admits zero budget-exhausting allocations across all scarce collateral pools. To resolve all five pathologies and formalize contractual rank waivers under Art.\ 409(1), we construct the Three-Stage Separation and Stratified Lexicographic Priority Algebra (3S-SLPA), certifying strict weak ordering, arbitrary-$k$ acyclicity, waterfall conservation, and non-adverse subordination carve-outs in the Lean~4 kernel.
+
+\vspace{0.55em}
+\noindent\textbf{Keywords}\hspace{0.6em}
+Computational law $\cdot$ Interactive theorem proving $\cdot$ Lean 4 $\cdot$ Normative systems $\cdot$ Circular priority $\cdot$ Secured transactions $\cdot$ PRC Civil Code
+
+\vspace{0.75em}
+{\color{black!35}\hrule height 0.5pt}
+\vspace{0.9em}
+
+\section{Introduction}
+\label{sec:intro}
+
+Modern civil codes govern commercial credit markets on the assumption that statutory priority rules partition insolvent estates deterministically. When legislatures graft functionalist commercial rules onto classical Pandectist property doctrines, however, local clause interactions can violate basic order-theoretic axioms—asymmetry, transitivity, and totality—without triggering obvious two-party contradictions. Book~II (\textit{Real Rights}) and Book~III (\textit{Contracts}) of the \textit{Civil Code of the People's Republic of China} (National People's Congress of the PRC 2020; effective January 1, 2021), interpreted alongside the \textit{Interpretation on the Application of the Security System of the Civil Code} (\textit{Fa Shi} [2020] No.\ 28, hereafter \textit{SPC Security Interpretation}; Supreme People's Court of the PRC 2020), offer a striking natural experiment in comparative legislative design. Seeking to modernize movable finance along the lines of the UNCITRAL \textit{Model Law on Secured Transactions} (UNCITRAL 2016) and Article~9 of the U.S.\ \textit{Uniform Commercial Code} (UCC), Chinese drafters enacted a unified notice-filing waterfall (Arts.\ 414--415), a ten-day purchase-money super-priority (PMSI, Art.\ 416), and a buyer-in-ordinary-course cut-off rule (BIOCB, Art.\ 404). Yet they simultaneously preserved the Franco-Japanese registration-opposability baseline in Art.\ 403, under which an unrecorded chattel mortgage takes effect upon contract formation but ``may not be asserted against a \textit{bona fide} third party'' (Zhuang 2018; Long 2020; Gao 2020; Cheng 2020; Xie 2020a).
+
+Testing whether such a hybrid statutory architecture is internally consistent exceeds the reach of case-by-case execution. Executable statutory encodings—from Horn-clause logic programs (Sergot et al.\ 1986) and defeasible deontic rule engines (Gelati et al.\ 2004) to default-logic tax models (Lawsky 2017a, b), literate legislative compilers such as \textsc{Catala} (M\'erigoux et al.\ 2021; Huttner and M\'erigoux 2023), and interdisciplinary Rule-as-Code validation pipelines (Witt et al.\ 2024)—evaluate concrete factual inputs $x \mapsto f(x)$ with high fidelity. Secured transactions priority, by contrast, defines a \emph{relational structure} across arbitrarily many competing creditors coupled to a scarce-fund liquidation operator. A priority rule set that behaves consistently across pairwise test suites can collapse into a Condorcet--Gilmore cycle ($c_1 \succ c_2 \succ c_3 \succ c_1$) the moment a third creditor enters with asymmetric subjective knowledge, a distinct publicity mode such as possessory delivery, or a bilateral rank subordination agreement (Gilmore 1965; Wood 2010). Certifying that no $k$-cycle can arise across any claim principals $d_i \in \mathbb{N}^+$, any registration or delivery timestamps $t_i \in \mathbb{N}$, and any epistemic notice graph $\mathcal{E}$ requires universally quantified proof in a small trusted kernel (de Moura and Ullrich 2021).
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.98\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\footnotesize\sffamily,
+    box/.style={rectangle, draw=ptblue!85!black, rounded corners=3pt, thick, align=center, minimum height=0.82cm, inner sep=5pt},
+    stagebox/.style={rectangle, draw=ptgreen!85!black, rounded corners=3pt, thick, align=center, minimum height=0.92cm, inner sep=4.5pt},
+    warnbox/.style={rectangle, draw=ptred!85!black, rounded corners=3pt, thick, align=center, minimum height=0.82cm, inner sep=5pt},
+    arr/.style={-{Stealth[length=4.5pt]}, thick, draw=black!75}
+]
+% Macro Layer
+\node[box, fill=ptblue!12, minimum width=17.4cm] (macro) at (0, 4.10)
+  {\textbf{Macro Meta-Normative Layer (\texttt{LegislationLaw.lean}: \textit{PRC Legislation Law} Arts.\ 98--106, 119)}\\[2pt]
+   Hierarchy Poset $(\mathcal{C}, \succ_{\mathrm{sup}})$ $\;\cdot\;$ Two Institutional Antichains $\;\cdot\;$ Cross-Conflict Deadlock $\;\cdot\;$ \textbf{Intra-Code Vacuity of \textit{Lex Posterior}}};
+
+% Micro Statutory Input & Pathologies
+\node[box, fill=ptcyan!14, text width=7.0cm] (micro) at (-5.1, 1.90)
+  {\textbf{Micro Statutory Ontology (\texttt{CivilCodeSecurity.lean})}\\[2pt]
+   \textit{PRC Civil Code} Arts.\ 395, 403--404, 409, 414--416, 456, 641, 745\\
+   \textit{SPC Security Interp.} Arts.\ 54, 56, 57 Typed Predicates};
+
+\node[warnbox, fill=ptred!12, text width=7.2cm] (patho) at (5.0, 1.90)
+  {\textbf{Kernel-Checked Pathologies (\texttt{ConflictsAndParadoxes.lean})}\\[2pt]
+   P1--P2: Art.\ 403/414 Clash \& Subjective Mortgage 3-Cycle\\
+   \textbf{P3: Art.\ 415 / SPC 54 Pledge Gap \& Universal Necessity}\\
+   P4--P5: Dual-PMSI Deadlock \& Circular Waterfall Impossibility};
+
+% 3S-SLPA Three-Stage Repair
+\node[stagebox, fill=ptyellow!18, text width=5.15cm] (s1) at (-5.95, -0.95)
+  {\textbf{3S-SLPA Stage 1: \textit{In Rem} Filter}\\[2pt]
+   Art.\ 404 BIOCB + SPC Art.\ 56\\
+   Non-BIOCB Buyers (\textbf{Sole $\mathcal{E}$ Locus})};
+
+\node[stagebox, fill=ptgreen!14, text width=5.45cm] (s2) at (0.0, -0.95)
+  {\textbf{3S-SLPA Stage 2: $\mathbb{N}^3$ Waterfall}\\[2pt]
+   \textbf{Zero Notice $\mathcal{E}$}: $\Phi_\pi(c) = (\text{Tier}, \sigma_\pi, t_{\mathrm{pub}})$\\
+   Lien $\succ$ PMSI $\succ$ Time $\succ$ Pro-Rata};
+
+\node[stagebox, fill=ptcyan!18, draw=ptblue!85!black, text width=5.15cm] (s3) at (5.95, -0.95)
+  {\textbf{3S-SLPA Stage 3: Art.\ 409(1) Swap}\\[2pt]
+   Relative Share Carve-Out $(p_1{+}p_3)$\\
+   Intervening Payout $p'_2 = p_2$ Invariant};
+
+% Kernel Proof Footer
+\node[box, fill=ptgrey!20, draw=black!60, minimum width=17.4cm] (cert) at (0, -3.15)
+  {\textbf{Zero-Axiom Lean 4 Kernel Certificates (\texttt{VerifiedRepair.lean} \& \texttt{Main.lean})}\\[2pt]
+   Strict Weak Order \& Arbitrary-$k$ Acyclicity (\texttt{slpa\_\allowbreak{}no\_\allowbreak{}k\_\allowbreak{}cycle}) $\;\cdot\;$ Exact Trichotomy $\;\cdot\;$ Fund Conservation $\;\cdot\;$ Carve-Out Soundness (\texttt{art409\_\allowbreak{}carveout\_\allowbreak{}soundness})};
+
+\draw[arr] (macro.south -| micro.north) -- node[left=2pt, font=\scriptsize\sffamily] {Constrains intra-code ties} (micro.north);
+\draw[arr] (micro.east) -- (patho.west);
+\draw[arr] (micro.south -| s1.north) -- (s1.north);
+\draw[arr] (patho.south -| s2.north) -- (s2.north);
+\draw[arr] (patho.south -| s3.north) -- (s3.north);
+\draw[arr] (s1.east) -- (s2.west);
+\draw[arr] (s2.east) -- (s3.west);
+\draw[arr] (s1.south) -- (cert.north -| s1.south);
+\draw[arr] (s2.south) -- (cert.north -| s2.south);
+\draw[arr] (s3.south) -- (cert.north -| s3.south);
+\end{tikzpicture}%
+}
+\caption{Architecture of the \texttt{PRCLaw} formalization in Lean 4 and the Three-Stage Separation and Stratified Lexicographic Priority Algebra (3S-SLPA).}
+\label{fig:arch}
+\end{figure}
+
+Figure~\ref{fig:arch} outlines our mechanized framework, \texttt{PRCLaw}, built in Lean~4 (v4.36.0) with zero unproven placeholders (\texttt{sorry}) and zero user-added axioms. Rather than treating security articles in isolation, \texttt{PRCLaw} links China's statutory conflict meta-rules to its substantive movable-credit regime across four contributions:
+\begin{enumerate}
+  \item \textbf{Order-theoretic formalization of PRC conflict meta-rules (Section~\ref{sec:macro}).} Modeling Chapter~V (Arts.\ 98--106, 119) of the 2023-amended \textit{PRC Legislation Law} (National People's Congress of the PRC 2023), we prove that hierarchical superiority (\textit{lex superior}) forms a strict partial order containing two deliberate constitutional antichains, formalize why ``new general versus old special'' cross-conflicts defeat asymmetric union rules, and prove that \textit{lex posterior} is vacuous across simultaneously enacted provisions of a single code.
+  \item \textbf{Dependent-type semantics for hybrid Chinese movable securities (Section~\ref{sec:micro}).} We encode typical chattel mortgages, floating mortgages, title-retention sales (Art.\ 641), financial leases (Art.\ 745), possessory pledges (Art.\ 429), possessory liens (Art.\ 456), ten-day PMSI grace rules (Art.\ 416; SPC Art.\ 57), contractual rank subordination (Art.\ 409(1)), and BIOCB exclusions (Art.\ 404; SPC Art.\ 56).
+  \item \textbf{Discovery of the Art.\ 415 / SPC Art.\ 54 pledge gap and two impossibility theorems (Section~\ref{sec:pathologies}).} Beyond verifying the Art.\ 403/414 clash (Pathology~I) and three-mortgage subjective circularity (Pathology~II), we identify an omission in SPC Art.\ 54 concerning subsequent possessory pledgees (Pathology~III) and prove a \emph{Universal Acyclicity Necessity Theorem}: no strict partial order extending Arts.\ 414 and 415 can ever subordinate a delivered pledge to an unregistered mortgage, even when the pledgee acts with actual notice. We also prove dual-PMSI mutual priority under literal Art.\ 416 (Pathology~IV) and a general \emph{Economic Liquidation Impossibility Theorem} across all scarce collateral pools $0 < V < d_1 + d_2 + d_3$ (Pathology~V).
+  \item \textbf{Verified three-stage repair (3S-SLPA) and executable adjudication (Sections~\ref{sec:repair}--\ref{sec:policy}).} We decouple Stage-1 \textit{in rem} encumbrance survival, Stage-2 objective lexicographic ranking over $\mathbb{N}^3$, and Stage-3 post-waterfall contractual subordination carve-outs under Art.\ 409(1). All meta-theorems—including strict weak ordering, arbitrary-$k$ acyclicity, fund conservation, and non-adverse impact on non-consenting intervening mortgagees—are kernel-verified and demonstrated on six canonical litigation benchmarks.
+\end{enumerate}
+
+\section{Related Work and Comparative Positioning}
+\label{sec:related}
+
+Formal inquiry into statutory consistency dates back to Hohfeld's (1913) taxonomy of jural relations and Alchourr\'on and Bulygin's (1971) set-theoretic account of normative systems, which defined consistency and completeness as properties of the consequence mapping from elementary factual cases to deontic solutions. Subsequent computational realizations have followed four primary trajectories, contrasted against \texttt{PRCLaw} in Table~\ref{tab:related}.
+
+First, logic-programming encodings pioneered by Sergot et al.\ (1986) translated the \textit{British Nationality Act 1981} into Horn clauses executable via Prolog backward chaining. While effective for deterministic status eligibility queries, Horn clauses handle statutory exceptions through negation-as-failure rather than explicit meta-normative hierarchy, and verify individual case derivations rather than universal relational properties. Second, defeasible deontic logics developed by Gelati et al.\ (2004) explicitly model institutional power and local rule-superiority relations ($r_1 > r_2$), resolving pairwise norm conflicts by defeating subordinate conclusions. Third, Lawsky (2017a, b) applied default logic to the U.S.\ Internal Revenue Code to distinguish syntactic drafting ambiguity from authorized administrative discretion. Fourth, modern Rules-as-Code languages—most visibly \textsc{Catala} (M\'erigoux et al.\ 2021; Huttner and M\'erigoux 2023) and the legislative encoding methodology of Witt et al.\ (2024)—mirror the clause-and-exception tree of tax and social-welfare statutes and compile programs toward proof backends or interdisciplinary validation suites.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of \texttt{PRCLaw} with representative statutory formalization frameworks}
+\label{tab:related}
+\footnotesize
+\begin{tabularx}{\textwidth}{L{3.15cm}L{2.25cm}L{2.05cm}L{2.35cm}L{2.15cm}Y}
+\toprule
+\textbf{Study / System} & \textbf{Formalism} & \textbf{Constitutional Meta-Rules} & \textbf{Universal Multi-Party Acyclicity} & \textbf{Insolvency Pool Conservation} & \textbf{Legal Domain} \\
+\midrule
+Sergot et al.\ (1986) & Horn clauses (Prolog) & No & No (pointwise queries) & No & UK nationality status \\
+\addlinespace
+Gelati et al.\ (2004) & Defeasible deontic logic & Local rule superiority & No universal $k$-cycle proof & No & Institutional power \& mandate \\
+\addlinespace
+Lawsky (2017a, b) & Default logic & Exception priority & No & No & U.S.\ Internal Revenue Code \\
+\addlinespace
+M\'erigoux et al.\ (2021); Huttner and M\'erigoux (2023) & \textsc{Catala} DSL $\to$ F$^\star$/Coq & Clause exception trees & Single-household scalar output & Arithmetic safety checks & French tax \& family benefits \\
+\addlinespace
+Witt et al.\ (2024) & Logical English / ASP / validation & Rule-level alignment & Test-case isomorphism & No & Statutory drafting alignment \\
+\addlinespace
+\textbf{\texttt{PRCLaw} (This study)} & \textbf{Lean 4 Dependent Type Theory} & \textbf{Poset \& antichain theorems} & \textbf{Arbitrary-$k$ acyclicity \& necessity} & \textbf{Waterfall \& Art.\ 409 carve-out} & \textbf{PRC \textit{Legislation Law} \& \textit{Civil Code}} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Why cannot commercial priority statutes be reduced to the tree-structured scalar computation modeled in tax and welfare encodings? In tax or benefit legislation, an exceptional clause overrides a base rate for a single household, yielding a numerical liability $y \in \mathbb{Q}$. In secured transactions, statutory provisions induce a \emph{directed priority graph} $(V_{\mathrm{claims}}, \succ)$ over $n$ rival claimants competing for an insufficient liquidation pool $V < \sum_{i=1}^n d_i$, which may be further perturbed by bilateral subordination contracts. As Gilmore (1965, vol.\ II, ch.\ 39) and Wood (2010) observed in Common Law jurisdictions, circular priority arises along three distinct mechanisms: knowledge-based opposability rules, registration lapse, and partial subordination agreements.
+
+Within Chinese legal scholarship, computational jurisprudence has stimulated sustained normative debate over the boundary between algorithmic formalization and doctrinal reasoning (Ji 2021; Lei 2024; Li and Liu 2025). Concurrently, civil-law dogmatics has intensely debated the collision between registration-opposability and functional priority in the 2020 \textit{Civil Code} (Zhuang 2018; Cheng 2019, 2020; Long 2020; Gao 2020, 2021, 2023; Xie 2020a, b; Dong 2022). Existing Chinese studies, however, rely wholly on natural-language argumentation and manual three-party hypotheticals. No prior work has machine-checked the order-theoretic structure of the \textit{PRC Legislation Law} or subjected the \textit{Civil Code} security regime—including the cross-security interaction of Arts.\ 403, 409(1), 414, 415, and 416—to interactive theorem proving.
+
+\section{Macro Layer: Poset Algebra of the PRC Legislation Law}
+\label{sec:macro}
+
+Before analyzing micro-level conflicts inside Book~II of the \textit{Civil Code}, one must ask whether China's statutory conflict meta-rules can resolve intra-code clashes automatically. In \texttt{PRCLaw/\allowbreak{}LegislationLaw.lean}, we formalize Chapter~V (\textit{Application and Filing-and-Review}, Arts.\ 98--106 and 119) of the 2023-amended \textit{PRC Legislation Law} (National People's Congress of the PRC 2023). We define the inductive type \texttt{EnactingOrgan} covering the National People's Congress (NPC), its Standing Committee (NPCSC), the State Council, State Council ministries and commissions, provincial and municipal people's congresses and governments, and the Supreme People's Court (SPC). These organs issue nine formal norm categories $\mathcal{C}$ (\texttt{NormCategory}):
+\[
+\mathcal{C} = \{\mathsf{Const},\; \mathsf{NatStat},\; \mathsf{AdminReg},\; \mathsf{LocReg}_P,\; \mathsf{LocReg}_M,\; \mathsf{DeptRule},\; \mathsf{LocGov}_P,\; \mathsf{LocGov}_M,\; \mathsf{JudInterp}\}.
+\]
+Encoding Arts.\ 98--101 and Art.\ 119 (which binds judicial interpretations beneath national statutes) as the binary dominance relation $\succ_{\mathrm{sup}}$ (\texttt{CategorySuperior}), we prove in Lean~4 that China's formal hierarchy is a strict partial order rather than a linear chain.
+
+\begin{theorem}[Hierarchy Poset and Institutional Antichains; \texttt{LegislationLaw.lean}]
+\label{thm:poset}
+The structure $(\mathcal{C}, \succ_{\mathrm{sup}})$ is irreflexive (\texttt{categorySuperior\_\allowbreak{}irrefl}), transitive (\texttt{categorySuperior\_\allowbreak{}trans}), and asymmetric (\texttt{categorySuperior\_\allowbreak{}asymm}), and contains two non-comparable pairs (antichains):
+\begin{enumerate}
+  \item \textbf{Local--Ministerial Antichain (\texttt{localReg\_\allowbreak{}deptRule\_\allowbreak{}antichain}, Art.\ 106(1)(2)):} Provincial local regulations and State Council departmental rules stand in mutual non-dominance, $\neg(\mathsf{LocReg}_P \succ_{\mathrm{sup}} \mathsf{DeptRule}) \land \neg(\mathsf{DeptRule} \succ_{\mathrm{sup}} \mathsf{LocReg}_P)$.
+  \item \textbf{Administrative Rule Antichain (\texttt{deptRule\_\allowbreak{}localGovRule\_\allowbreak{}antichain}, Arts.\ 101, 106(1)(3)):} Departmental rules and provincial government rules share equal rank without mutual dominance, $\neg(\mathsf{DeptRule} \succ_{\mathrm{sup}} \mathsf{LocGov}_P) \land \neg(\mathsf{LocGov}_P \succ_{\mathrm{sup}} \mathsf{DeptRule})$.
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:poset} captures the exact algebraic rationale behind Art.\ 106's asymmetric institutional referral design. Because $(\mathsf{LocReg}_P, \mathsf{DeptRule})$ forms an antichain across distinct vertical tracks (territorial people's congresses versus central executive ministries), deductive \textit{lex superior} halts. Art.\ 106(1)(2) therefore authorizes the State Council to rule directly if it favors the local regulation, but requires it to refer the dispute to the NPCSC whenever it favors its own ministry's rule—preventing executive self-judging against a legislative organ.
+
+When two provisions share the same enacting organ and norm category, Art.\ 103 supplies two internal meta-rules: \textit{lex specialis} ($\succ_{\mathrm{spec}}$, comparing domain specificity depth $d_{\mathrm{spec}}$ within subject branch $b$) and \textit{lex posterior} ($\succ_{\mathrm{post}}$, comparing enactment timestamp $t_{\mathrm{enact}}$). Representing each statutory norm as a dependent record $n = (\mathrm{id}, o, c, t_{\mathrm{enact}}, \langle b, d_{\mathrm{spec}}\rangle)$, we establish two theorems that directly constrain \textit{Civil Code} interpretation.
+
+\begin{theorem}[Cross-Conflict Deadlock and Intra-Code Vacuity; \texttt{LegislationLaw.lean}]
+\label{thm:metacode}
+\leavevmode
+\begin{enumerate}
+  \item \textbf{Cross-Conflict Asymmetry Failure (\texttt{new\_\allowbreak{}general\_\allowbreak{}old\_\allowbreak{}special\_\allowbreak{}cross\_\allowbreak{}conflict}):} Under the unstratified union $\succ_{\mathrm{int}} := \succ_{\mathrm{spec}} \cup \succ_{\mathrm{post}}$, there exist same-organ, same-category norms $(n_{\mathrm{old,spec}}, n_{\mathrm{new,gen}})$ satisfying $n_{\mathrm{old,spec}} \succ_{\mathrm{spec}} n_{\mathrm{new,gen}}$ and $n_{\mathrm{new,gen}} \succ_{\mathrm{post}} n_{\mathrm{old,spec}}$ simultaneously, violating asymmetry and necessitating the external NPCSC/State Council ruling procedure of Arts.\ 105 and 106(1)(1).
+  \item \textbf{Intra-Codification Vacuity of \textit{Lex Posterior} (\texttt{intra\_\allowbreak{}code\_\allowbreak{}posterior\_\allowbreak{}vacuous}):} For any two norms sharing an identical enactment timestamp ($t_{\mathrm{enact}}(n_1) = t_{\mathrm{enact}}(n_2)$), $\neg(n_1 \succ_{\mathrm{post}} n_2) \land \neg(n_2 \succ_{\mathrm{post}} n_1)$.
+\end{enumerate}
+\end{theorem}
+
+Because all 1,260 articles of the \textit{PRC Civil Code} were enacted by the NPC in a single legislative act on May 28, 2020, Theorem~\ref{thm:metacode}(2) closes off both \textit{lex superior} and \textit{lex posterior} inside the Code. Deductive consistency among Arts.\ 403, 404, 409, 414, 415, and 416 must therefore come entirely from clean domain partitioning or acyclic \textit{lex specialis} stratification.
+
+\section{Micro Layer: Dependent-Type Semantics of PRC Movable Security Law}
+\label{sec:micro}
+
+Unlike UCC Article~9, which collapses traditional security devices into a unitary ``security interest,'' the \textit{PRC Civil Code} adopts a ``formal diversity in creation, functional unity in publicity and priority'' compromise (Long 2020; Gao 2023; Dong 2022). In \texttt{PRCLaw/\allowbreak{}CivilCodeSecurity.lean}, we capture this architecture via an inductive type \texttt{SecurityKind} covering six statutory devices: typical chattel mortgages (\texttt{chattelMortgage}, Arts.\ 395, 403), enterprise floating mortgages (\texttt{floatingMortgage}, Art.\ 396), retention-of-title sales (\texttt{retentionOfTitle}, Art.\ 641), financial leases (\texttt{financialLease}, Art.\ 745), possessory chattel pledges (\texttt{chattelPledge}, Arts.\ 425, 429), and statutory possessory liens (\texttt{possessoryLien}, Arts.\ 447, 456). Functional assimilation is achieved through Art.\ 414(2), which directs courts to apply Art.\ 414(1)'s registration-based waterfall \textit{mutatis mutandis} to all other registrable security interests (confirmed for title retention and financial leasing by \textit{SPC Security Interpretation} Arts.\ 66--67).
+
+Each competing claim $c \in \mathcal{S}$ is encoded as a typed structure \texttt{SecurityClaim} containing claimant identifier $\mathrm{id} \in \mathbb{N}$, device kind $\kappa(c)$, secured principal $d(c) \in \mathbb{N}$, contract timestamp $t_c(c) \in \mathbb{N}$, optional registration timestamp $t_{\mathrm{reg}}(c) \in \mathrm{Option}\;\mathbb{N}$, optional delivery/possession timestamp $t_{\mathrm{deliv}}(c) \in \mathrm{Option}\;\mathbb{N}$, purchase-money financing role $\rho(c) \in \{\mathsf{none}, \mathsf{seller}, \mathsf{lender}, \mathsf{lessor}\}$ (per SPC Art.\ 57(1)), and the debtor's collateral acquisition timestamp $t_{\mathrm{acq}}(c) \in \mathbb{N}$. A decidable Boolean predicate \texttt{isPerfectedPMSIBool} verifies Art.\ 416's purchase-money super-priority requirements: $c$ must belong to a registrable kind, carry a non-\texttt{none} purchase-money role, and satisfy $t_{\mathrm{reg}} \le t_{\mathrm{acq}} + 10$.
+
+Subjective notice—central to Art.\ 403's \textit{bona fide} third-party proviso—is parameterized as an epistemic relation $\mathcal{E} : \mathbb{N} \times \mathbb{N} \to \mathbb{B}$ (\texttt{EpistemicEnv}). Here $\mathcal{E}(x,y) = \mathsf{true}$ signifies that party $x$ knew or ought to have known of $y$'s prior unrecorded security contract (\textit{mala fide}), whereas $\mathcal{E}(x,y) = \mathsf{false}$ denotes good faith (\texttt{IsBonaFide}). Collateral transfers to buyers are modeled separately via \texttt{BuyerAcquisition}; the computable predicate \texttt{isQualifiedBIOCB} checks Art.\ 404's affirmative elements (ordinary business of seller, reasonable price, delivery of possession) alongside the three negative carve-outs of SPC Art.\ 56 (manifestly excessive quantity, seller's production equipment, or disguised security purpose). Finally, to test statutory interpretations without presupposing any particular doctrinal reconciliation, we encode each article's literal priority rule as an independent binary proposition: \texttt{LiteralArt403Priority}, \texttt{Art414StrictPriority}, \texttt{Art414ProRata}, \texttt{Art415LiteralTimePriority}, \texttt{Art416LiteralPriority}, and \texttt{Art456LienPriority}.
+
+\section{Five Structural Pathologies and Two Impossibility Theorems}
+\label{sec:pathologies}
+
+Combining literal or partially patched readings of these statutory predicates in \texttt{PRCLaw/\allowbreak{}Conflicts\allowbreak{}And\allowbreak{}Paradoxes.lean} exposes five machine-checked structural pathologies, cataloged in Table~\ref{tab:pathologies-en}.
+
+\begin{table}[htbp]
+\centering
+\caption{Five structural statutory pathologies verified in \texttt{ConflictsAndParadoxes.lean}}
+\label{tab:pathologies-en}
+\footnotesize
+\begin{tabularx}{\textwidth}{L{1.75cm}L{2.65cm}L{3.05cm}Y L{3.45cm}}
+\toprule
+\textbf{Pathology} & \textbf{Statutory Locus} & \textbf{Violated Axiom} & \textbf{Doctrinal Failure Mechanism} & \textbf{Lean 4 Theorem} \\
+\midrule
+Pathology I & Art.\ 403 vs.\ Art.\ 414(1)(2) & Asymmetry ($\exists A,B: A \succ B \land B \succ A$) & Literal Art.\ 403 lets unrecorded $A$ oppose \textit{mala fide} registered $B$; Art.\ 414 ranks $B \succ A$ & \texttt{pathology1\_\allowbreak{}art403\_\allowbreak{}art414\_\allowbreak{}contradiction} \\
+\addlinespace
+Pathology II & Art.\ 403 + subjective Art.\ 414 & Transitivity \& acyclicity ($A \succ B \succ C \succ A$) & Conditioning registration priority on good faith creates a 3-cycle with subsequent \textit{bona fide} $C$ & \texttt{pathology2\_\allowbreak{}subjective\_\allowbreak{}mortgage\_\allowbreak{}3cycle} \\
+\addlinespace
+Pathology III & Arts.\ 403, 415 + SPC Art.\ 54 gap & Domain completeness \& acyclicity ($M_u \succ P \succ M_r \succ M_u$) & SPC Art.\ 54 omits pledgees; subordinating \textit{mala fide} pledge $P$ to unrecorded $M_u$ breaks acyclicity & \texttt{art415\_\allowbreak{}acyclic\_\allowbreak{}closure\_\allowbreak{}forbids\_\allowbreak{}unreg\_\allowbreak{}over\_\allowbreak{}pledge} \\
+\addlinespace
+Pathology IV & Art.\ 416 + SPC Art.\ 57(1)(1)--(2) & Asymmetry ($L \succ S \land S \succ L$) & Co-perfected vendor and lender PMSIs mutually qualify as ``other security holders'' & \texttt{pathology4\_\allowbreak{}dual\_\allowbreak{}pmsi\_\allowbreak{}mutual\_\allowbreak{}priority} \\
+\addlinespace
+Pathology V & Art.\ 414 deletion + Art.\ 415 ties & Trichotomy \& scarce-pool solvability & Same-granule registration/delivery tie lacks pro-rata rule; any 3-cycle admits zero scarce allocations & \texttt{cycle\_\allowbreak{}waterfall\_\allowbreak{}impossibility} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Pathologies I and II: Registration-Opposability Clashes with Pure Race Filing}
+
+If a subsequent chattel mortgagee $B$ counts as a ``third party'' under Art.\ 403, then whenever $B$ registers at $t_{\mathrm{reg}}=2$ with actual knowledge of $A$'s earlier unrecorded mortgage ($t_c=1$, $\mathcal{E}(B,A)=\mathsf{true}$), literal Art.\ 403 allows $A$ to assert priority against $B$. Yet Art.\ 414(1)(2) states unconditionally that ``a registered mortgage takes priority over an unregistered mortgage'' ($B \succ A$). Theorem \texttt{pathology1\_\allowbreak{}art403\_\allowbreak{}art414\_\allowbreak{}contradiction} exhibits this direct clash, and \texttt{no\_\allowbreak{}asymmetric\_\allowbreak{}union\_\allowbreak{}art403\_\allowbreak{}art414} proves that no asymmetric binary relation can contain the union of both literal predicates.
+
+Prior to the promulgation of the \textit{SPC Security Interpretation}, an influential stream of Chinese commentary proposed harmonizing Arts.\ 403 and 414 by reading an implicit good-faith requirement into Art.\ 414(1)(2), so that registration defeats an earlier unrecorded mortgage only when the registrant lacked notice (Zhuang 2018; see critique in Long 2020 and Gao 2020). Encoding this doctrinal patch as \texttt{SubjectiveMortgagePriority}, Theorem \texttt{pathology2\_\allowbreak{}subjective\_\allowbreak{}mortgage\_\allowbreak{}3cycle} constructs a three-creditor counterexample: unrecorded $A$ ($t_c=1$), \textit{mala fide} registered $B$ ($t_{\mathrm{reg}}=2$, knowing $A$), and \textit{bona fide} registered $C$ ($t_{\mathrm{reg}}=3$, who inspects the public registry, sees $B$, and has no knowledge of unrecorded $A$). Under subjective filing, $A \succ_{\mathrm{subj}} B$ (bad faith), $B \succ_{\mathrm{subj}} C$ (first-to-file between two registrants), and $C \succ_{\mathrm{subj}} A$ (good-faith registrant beats unrecorded mortgage), forming an unbreakable cycle $A \succ_{\mathrm{subj}} B \succ_{\mathrm{subj}} C \succ_{\mathrm{subj}} A$. This formal proof explains why \textit{SPC Security Interpretation} Art.\ 54 excluded competing mortgagees from Art.\ 403's \textit{bona fide} third-party scope, adopting a pure-race rule among mortgages (Gao 2021).
+
+\subsection{Pathology III: The Art.\ 415 / SPC Art.\ 54 Cross-Security Gap and Universal Necessity}
+
+Most doctrinal accounts assume that SPC Art.\ 54 eliminated unregistered-mortgage circularity altogether (Gao 2021; Cheng 2020). Encoding the joint domain of \textit{Civil Code} Art.\ 415 and SPC Art.\ 54 in Lean~4 reveals a subtle legislative blind spot. SPC Art.\ 54 exhaustively lists four categories of third parties who remain subject to Art.\ 403 against an unrecorded chattel mortgage: (1) transferees of the collateral who have taken possession, (2) lessees who have taken possession, (3) judgment creditors obtaining court seizure or attachment, and (4) bankruptcy creditors. \textbf{Subsequent chattel pledgees are absent from all four clauses.} At the same time, \textit{Civil Code} Art.\ 415 governs mortgage-versus-pledge competition by comparing ``the chronological order of registration and delivery.'' When an earlier chattel mortgage $M_u$ is unregistered ($t_{\mathrm{reg}} = \mathsf{none}$), Art.\ 415's timestamp comparison has no left-hand argument, leaving $(M_u, P)$ syntactically unranked (\texttt{pathology3a\_\allowbreak{}art415\_\allowbreak{}unregistered\_\allowbreak{}mortgage\_\allowbreak{}gap}).
+
+How should a court decide between an earlier unrecorded mortgagee $M_u$ ($t_c=1$) and a subsequent pledgee $P$ who took physical delivery at $t_{\mathrm{deliv}}=2$ \emph{knowing} of $M_u$'s unrecorded contract ($\mathcal{E}(P, M_u) = \mathsf{true}$)? Because a pledgee acquires its real right through physical delivery (Art.\ 429)—just like the possessory buyer or possessory lessee in SPC Art.\ 54(1)--(2)—teleological analogy to Art.\ 403 strongly tempts interpreters to subordinate the \textit{mala fide} pledgee $P$ to $M_u$. As shown in Figure~\ref{fig:cycle-en}(a), Theorem \texttt{pathology3b\_\allowbreak{}cross\_\allowbreak{}security\_\allowbreak{}pledge\_\allowbreak{}3cycle} proves that introducing a subsequent \textit{bona fide} registered mortgagee $M_r$ ($t_{\mathrm{reg}}=3, \mathcal{E}(M_r, M_u)=\mathsf{false}$) immediately triggers a cross-security three-cycle $M_u \succ P \succ M_r \succ M_u$. Even stronger, we prove in Listing~1 that this failure is not an artifact of any specific rule formulation: \emph{every} strict partial order extending Arts.\ 414 and 415 is mathematically prohibited from ranking $M_u$ ahead of $P$.
+
+\begin{theorem}[Universal Acyclicity Necessity for Art.\ 415; \texttt{ConflictsAndParadoxes.lean}]
+\label{thm:art415universal}
+Let $R \subseteq \mathcal{S} \times \mathcal{S}$ be any strict partial order (irreflexive and transitive) containing \texttt{Art414StrictPriority} and \texttt{Art415LiteralTimePriority}. For every unregistered registrable security $m_{\mathrm{unreg}}$ ($t_{\mathrm{reg}} = \mathsf{none}$) and every delivered chattel pledge $p$ ($t_{\mathrm{deliv}} = \mathsf{some}\;t_d$), regardless of $p$'s subjective good or bad faith, $\neg R(m_{\mathrm{unreg}}, p)$.
+\end{theorem}
+
+\vspace{0.25em}
+\noindent\textbf{Listing 1} Lean 4 proof of the Universal Acyclicity Necessity Theorem (\texttt{ConflictsAndParadoxes.lean})
+{\footnotesize
+\begin{alltt}
+theorem art415_acyclic_closure_forbids_unreg_over_pledge
+    (R : SecurityClaim \(\to\) SecurityClaim \(\to\) Prop)
+    (hIrrefl : \(\forall\) x, \(\neg\) R x x) (hTrans : \(\forall\) x y z, R x y \(\to\) R y z \(\to\) R x z)
+    (h414 : \(\forall\) x y, Art414StrictPriority x y \(\to\) R x y)
+    (h415 : \(\forall\) x y, Art415LiteralTimePriority x y \(\to\) R x y)
+    (mUnreg p : SecurityClaim)
+    (hMKind : isRegistrableKind mUnreg.kind = true) (hMUnreg : mUnreg.regTime = none)
+    (hPKind : p.kind = .chattelPledge) (tDeliv : Timestamp) (hPDeliv : p.delivTime = some tDeliv) :
+    \(\neg\) R mUnreg p := by
+  intro hMuP
+  let mFuture : SecurityClaim := \{
+    id := mUnreg.id + p.id + 1, label := "Hypothetical Subsequent Registered Mortgage",
+    kind := .chattelMortgage, principal := 1, contractTime := tDeliv + 1,
+    regTime := some (tDeliv + 1), delivTime := none, pmsiRole := .none, collateralAcqTime := 0 \}
+  have hPMf : R p mFuture := by
+    apply h415; right; exact \(\langle\)hPKind, rfl, tDeliv, tDeliv + 1, hPDeliv, rfl, Nat.lt_succ_self tDeliv\(\rangle\)
+  have hMfMu : R mFuture mUnreg := by
+    apply h414; refine \(\langle\)rfl, hMKind, Or.inr \(\langle\)rfl, hMUnreg\(\rangle\rangle\)
+  exact hIrrefl mUnreg (hTrans _ _ _ (hTrans _ _ _ hMuP hPMf) hMfMu)
+\end{alltt}
+}
+
+Theorem~\ref{thm:art415universal} settles an open interpretive question through purely structural deduction. Because delivery of possession at $t_d$ gives pledgee $p$ objective priority under Art.\ 415 over any hypothetical mortgage $m_{\mathrm{future}}$ registered at $t_d + 1$, and Art.\ 414(1)(2) gives $m_{\mathrm{future}}$ objective priority over $m_{\mathrm{unreg}}$, transitivity forces $p \succ m_{\mathrm{unreg}}$. Once a legal system adopts pure-race filing between registered and unregistered mortgages, it cannot inject subjective good-faith inquiries into possessory pledge priority without sacrificing transitivity.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.97\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\footnotesize\sffamily,
+    cnode/.style={rectangle, draw, rounded corners=3pt, thick, align=center, minimum width=3.15cm, minimum height=0.88cm, inner sep=4pt},
+    badarr/.style={-{Stealth[length=5pt]}, very thick, draw=ptred!85!black},
+    goodarr/.style={-{Stealth[length=5pt]}, very thick, draw=ptgreen!80!black}
+]
+% Panel (a): 3-Cycle
+\node[font=\footnotesize\sffamily\bfseries] at (-4.4, 2.35) {(a) Subjective Art.\ 403 Analogy Induces 3-Cycle};
+\node[cnode, fill=ptyellow!18, draw=ptyellow!80!black] (mu1) at (-4.4, 1.25)
+  {Unrecorded Mortgage $M_u$\\[-1pt]{\scriptsize $t_c=1,\; t_{\mathrm{reg}}=\mathsf{none}$}};
+\node[cnode, fill=ptred!12, draw=ptred!80!black] (p1) at (-7.45, -1.05)
+  {\textit{Mala Fide} Pledge $P$\\[-1pt]{\scriptsize $t_{\mathrm{deliv}}=2,\; \mathcal{E}(P,M_u)=\mathsf{true}$}};
+\node[cnode, fill=ptblue!12, draw=ptblue!80!black] (mr1) at (-1.35, -1.05)
+  {\textit{Bona Fide} Reg.\ Mort.\ $M_r$\\[-1pt]{\scriptsize $t_{\mathrm{reg}}=3,\; \mathcal{E}(M_r,M_u)=\mathsf{false}$}};
+
+\draw[badarr] (mu1.south west) -- node[left=3pt, align=right, font=\scriptsize\sffamily] {Art.\ 403 analogy\\$M_u \succ P$} (p1.north);
+\draw[badarr] (p1.east) -- node[above=2pt, font=\scriptsize\sffamily] {Art.\ 415 ($2 < 3$)} (mr1.west);
+\draw[badarr] (mr1.north) -- node[right=3pt, align=left, font=\scriptsize\sffamily] {Art.\ 414(1)(2)\\$M_r \succ M_u$} (mu1.south east);
+
+% Divider
+\draw[dashed, thick, draw=ptgrey] (0.95, -1.85) -- (0.95, 2.55);
+
+% Panel (b): 3S-SLPA DAG
+\node[font=\footnotesize\sffamily\bfseries] at (4.95, 2.35) {(b) 3S-SLPA Objective Closure Yields Strict DAG};
+\node[cnode, fill=ptgreen!15, draw=ptgreen!80!black] (p2) at (4.95, 1.3)
+  {Delivered Pledge $P$ (Rank 1)\\[-1pt]{\scriptsize $\Phi_\pi(P) = (2, 0, 2)$}};
+\node[cnode, fill=ptblue!12, draw=ptblue!80!black] (mr2) at (4.95, -0.05)
+  {Registered Mortgage $M_r$ (Rank 2)\\[-1pt]{\scriptsize $\Phi_\pi(M_r) = (2, 0, 3)$}};
+\node[cnode, fill=ptgrey!20, draw=black!55] (mu2) at (4.95, -1.4)
+  {Unrecorded Mortgage $M_u$ (Rank 3)\\[-1pt]{\scriptsize $\Phi_\pi(M_u) = (3, 0, 0)$}};
+
+\draw[goodarr] (p2.south) -- node[right=3pt, font=\scriptsize\sffamily] {Intra-tier time: $(2,0,2) <_{\mathrm{lex}} (2,0,3)$} (mr2.north);
+\draw[goodarr] (mr2.south) -- node[right=3pt, font=\scriptsize\sffamily] {Inter-tier publicity: $\text{Tier } 2 < \text{Tier } 3$} (mu2.north);
+\end{tikzpicture}%
+}
+\caption{Cross-security priority topology in Pathology III: (a) extending Art.\ 403 bad-faith subordination to pledgees induces a 3-cycle; (b) 3S-SLPA restores a transitive strict weak order.}
+\label{fig:cycle-en}
+\end{figure}
+
+\subsection{Pathologies IV and V: Dual-PMSI Mutual Priority and Circular Insolvency Impossibility}
+
+Pathology~IV arises inside purchase-money financing. Under \textit{Civil Code} Art.\ 416 and SPC Art.\ 57(1), both a title-retaining seller $S$ (\texttt{.seller}) and an acquisition-loan mortgagee $L$ (\texttt{.lender}) who finance the same equipment (say, down-payment loan plus installment vendor credit) and file within ten days of delivery ($t_{\mathrm{acq}}=10$, $t_{\mathrm{reg}}(L)=13$, $t_{\mathrm{reg}}(S)=16$) satisfy Art.\ 416's super-priority trigger over ``other security interest holders of the buyer, except lienholders.'' Because Art.\ 416 exempts only lienholders rather than co-perfected PMSIs, its literal predicate \texttt{Art416LiteralPriority} entails $L \succ S \land S \succ L$ (\texttt{pathology4\_\allowbreak{}dual\_\allowbreak{}pmsi\_\allowbreak{}mutual\_\allowbreak{}priority}). Although SPC Art.\ 57(2) orders multiple \emph{mortgagees} by Art.\ 414 registration time, it neither mirrors UCC \S~9-324(g)(1)'s substantive preference for vendor credit over lender credit nor explicitly addresses mixed-device PMSI collisions (Xie 2020b; Dong 2022).
+
+Pathology~V concerns simultaneous publicity timestamps and the economic consequences of circularity. When drafting \textit{Civil Code} Art.\ 414(1)(1), legislators deleted the simultaneous-registration \textit{pro rata} clause formerly found in \textit{Property Law} (2007) Art.\ 199(1), assuming electronic registry timestamps cannot collide. Even if intra-registry timestamps are totally ordered, Art.\ 415 compares electronic registration against physical pledge delivery—two events recorded at incompatible temporal granularities (second-level registry certificate versus calendar-day warehouse receipt or handover protocol). When both resolve to day $t=5$, neither $M \succ P$, $P \succ M$, nor \textit{pro rata} equivalence holds (\texttt{pathology5\_\allowbreak{}simultaneous\_\allowbreak{}timestamp\_\allowbreak{}gap}). Worse still, whenever a priority cycle emerges (as in Pathologies~II or~III, or through naive subordination flips under Art.\ 409(1)), bankruptcy liquidation has \emph{no} valid distribution vector across any scarce collateral pool:
+
+\begin{theorem}[Economic Impossibility of Circular Liquidation; \texttt{cycle\_\allowbreak{}waterfall\_\allowbreak{}impossibility}]
+\label{thm:econ}
+Let three claims with positive principals $d_1, d_2, d_3 > 0$ stand in a priority cycle $1 \succ 2 \succ 3 \succ 1$. For every collateral realization pool $V \in \mathbb{N}$ satisfying $0 < V < d_1 + d_2 + d_3$, there exists no payout vector $(p_1, p_2, p_3) \in \mathbb{N}^3$ satisfying both fund exhaustion ($p_1 + p_2 + p_3 = V$) and strict senior-first payment ($(p_2 > 0 \Rightarrow p_1 = d_1) \land (p_3 > 0 \Rightarrow p_2 = d_2) \land (p_1 > 0 \Rightarrow p_3 = d_3)$).
+\end{theorem}
+
+Verified in Lean~4 via linear integer arithmetic (\texttt{omega}), Theorem~\ref{thm:econ} explains why circular priority forces courts into \textit{ad hoc} compromises outside statutory text: positivity of $V$ requires at least one $p_i > 0$, which propagates backward around $1 \succ 2 \succ 3 \succ 1$ to demand $p_1 + p_2 + p_3 = d_1 + d_2 + d_3 > V$, a contradiction.
+
+\section{Verified Repair: The Three-Stage Priority Algebra (3S-SLPA)}
+\label{sec:repair}
+
+In \texttt{PRCLaw/\allowbreak{}VerifiedRepair.lean}, we construct a conservative doctrinal and legislative repair—the \textbf{Three-Stage Separation and Stratified Lexicographic Priority Algebra (3S-SLPA)}—that resolves all five statutory pathologies while unifying statutory notice-filing priority with voluntary rank subordination under \textit{Civil Code} Art.\ 409(1).
+
+\subsection{Stages 1 and 2: Decoupling \textit{In Rem} Survival from \texorpdfstring{$\mathbb{N}^3$}{N3} Objective Waterfall Ranking}
+
+The root error of Pathologies~I--III lies in mixing an \textit{in rem} encumbrance-survival test (Art.\ 403) into a multi-creditor liquidation order (Arts.\ 414--415). 3S-SLPA separates these two questions into orthogonal stages.
+
+\textbf{Stage 1 (\textit{In Rem} Encumbrance Survival Filter, \texttt{encumbranceSurvivesTransfer}).} Before ranking rival creditors, Stage~1 determines whether a security interest survives disposition of the collateral to a buyer or lessee. We verify two boundary theorems matching Art.\ 404 and SPC Art.\ 56: a qualified BIOCB buyer of inventory extinguishes even a prior registered floating or fixed mortgage (\texttt{stage1\_\allowbreak{}biocb\_\allowbreak{}extinguishes\_\allowbreak{}registered\_\allowbreak{}mortgage}), whereas purchasing a debtor's production equipment triggers SPC Art.\ 56(2)'s exclusion and leaves prior registered mortgages intact (\texttt{stage1\_\allowbreak{}spc56\_\allowbreak{}equipment\_\allowbreak{}preserves\_\allowbreak{}prior\_\allowbreak{}registered\_\allowbreak{}mortgage}). Against non-BIOCB buyers and lessees, an unpublicized mortgage survives if and only if the transferee acted with notice $\mathcal{E}(b,c) = \mathsf{true}$ (SPC Art.\ 54(1)--(2)). Subjective notice $\mathcal{E}$ is confined strictly to Stage~1 and is eliminated from creditor-versus-creditor ranking.
+
+\textbf{Stage 2 (Stratified Lexicographic Waterfall over $\mathbb{N}^3$, \texttt{SLPAPriority}).} Parameterized by an explicit intra-PMSI tie policy $\pi \in \{\mathsf{timeOrder}, \mathsf{sellerFirst}\}$ (comparing \textit{de lege lata} SPC Art.\ 57(2) timestamp ordering against \textit{de lege ferenda} UCC \S~9-324(g) vendor preference), Stage~2 maps each surviving claim $c \in \mathcal{S}$ to a three-dimensional rank key $\Phi_\pi(c) \in \mathbb{N}^3$:
+\[
+\Phi_\pi(c) = \begin{cases}
+(0, 0, 0) & \text{if } \kappa(c) = \mathsf{possessoryLien} \quad (\text{Tier 0: Art.\ 456}), \\
+(1, \sigma_\pi(c), t_{\mathrm{reg}}(c)) & \text{if } \kappa(c) \neq \mathsf{possessoryLien} \land \mathrm{PerfectedPMSI}(c) \quad (\text{Tier 1: Art.\ 416}), \\
+(2, 0, t_{\mathrm{pub}}(c)) & \text{if non-lien, non-PMSI, and } t_{\mathrm{pub}}(c) = \mathsf{some}\;t \quad (\text{Tier 2: Arts.\ 414, 415}), \\
+(3, 0, 0) & \text{if unpublicized valid security } (t_{\mathrm{pub}}(c) = \mathsf{none}) \quad (\text{Tier 3: Art.\ 414(1)(3)}),
+\end{cases}
+\]
+where unified publicity time $t_{\mathrm{pub}}(c)$ equals $t_{\mathrm{reg}}(c)$ for registrable devices and $t_{\mathrm{deliv}}(c)$ for possessory pledges (resolving Pathology~III as shown in Figure~\ref{fig:cycle-en}(b)), while $\sigma_{\mathsf{timeOrder}}(c) = 0$ and $\sigma_{\mathsf{sellerFirst}}(c) = 0$ for $\rho(c) \in \{\mathsf{seller}, \mathsf{lessor}\}$ versus $1$ for $\rho(c) = \mathsf{lender}$. Strict priority is induced by the lexicographic order $c_1 \succ_\pi c_2 \iff \Phi_\pi(c_1) <_{\mathrm{lex}} \Phi_\pi(c_2)$, and \textit{pro rata} equivalence by $c_1 \approx_\pi c_2 \iff \Phi_\pi(c_1) = \Phi_\pi(c_2)$.
+
+\begin{theorem}[Stage-2 Soundness, Completeness, Fidelity, and Waterfall Conservation; \texttt{VerifiedRepair.lean}]
+\label{thm:slpa}
+For both policies $\pi \in \{\mathsf{timeOrder}, \mathsf{sellerFirst}\}$:
+\begin{enumerate}
+  \item \textbf{Strict Weak Order and Arbitrary-$k$ Acyclicity (\texttt{slpa\_\allowbreak{}irrefl}, \texttt{slpa\_\allowbreak{}trans}, \texttt{slpa\_\allowbreak{}no\_\allowbreak{}k\_\allowbreak{}cycle}):} $\succ_\pi$ is irreflexive, asymmetric, and transitive, admitting no closed cycle $c_0 \succ_\pi c_1 \succ_\pi \cdots \succ_\pi c_k = c_0$ of any length $k \ge 1$.
+  \item \textbf{Exact Trichotomy (\texttt{slpa\_\allowbreak{}trichotomy}, \texttt{slpa\_\allowbreak{}equiv\_\allowbreak{}*}):} Every pair $(a, b) \in \mathcal{S}^2$ satisfies $(a \succ_\pi b) \lor (a \approx_\pi b) \lor (b \succ_\pi a)$, partitioning simultaneous-timestamp claims and unpublicized Tier-3 claims into equivalence classes for \textit{pro rata} distribution.
+  \item \textbf{Conservative Statutory Fidelity:} $(\succ_\pi, \approx_\pi)$ preserves Art.\ 456 (\texttt{slpa\_\allowbreak{}fidelity\_\allowbreak{}art456}), Art.\ 416 (\texttt{slpa\_\allowbreak{}fidelity\_\allowbreak{}art416}), Art.\ 414(1)(1)--(3) (\texttt{slpa\_\allowbreak{}fidelity\_\allowbreak{}art414\_\allowbreak{}*}), and Art.\ 415 (\texttt{slpa\_\allowbreak{}fidelity\_\allowbreak{}art415\_\allowbreak{}time\_\allowbreak{}order}, \texttt{slpa\_\allowbreak{}fidelity\_\allowbreak{}art415\_\allowbreak{}pledge\_\allowbreak{}over\_\allowbreak{}unreg}), while eliminating dual-PMSI mutual priority (\texttt{slpa\_\allowbreak{}resolves\_\allowbreak{}dual\_\allowbreak{}pmsi\_\allowbreak{}sellerFirst}).
+  \item \textbf{Waterfall Conservation and Senior-First Invariant (\texttt{waterfall\_\allowbreak{}two\_\allowbreak{}tier\_\allowbreak{}conservation}, \texttt{waterfall\_\allowbreak{}two\_\allowbreak{}tier\_\allowbreak{}strict\_\allowbreak{}priority}, \texttt{proRataShare\_\allowbreak{}le\_\allowbreak{}principal}):} Every payout satisfies $0 \le p_i \le d_i$, total payouts satisfy $\sum p_i \le V$ (with equality whenever $V \le \sum d_i$), and any positive junior payout implies full satisfaction of all senior tiers.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Stage 3: Contractual Subordination Carve-Out Algebra under Civil Code Art.\ 409(1)}
+
+Even when statutory priority forms an acyclic strict weak order at Stage~2, private ordering can reintroduce circularity. \textit{Civil Code} Art.\ 409(1) authorizes a mortgagee to waive its priority rank or alter mortgage rankings by agreement with the debtor or other mortgagees, subject to a mandatory proviso: \textit{``however, without the written consent of other mortgagees, such alteration shall not adversely affect other mortgagees''} (Cheng 2019; Dong 2022). Suppose three registered mortgagees satisfy $c_1 \succ_\pi c_2 \succ_\pi c_3$ at Stage~2, and senior mortgagee $c_1$ agrees bilaterally to subordinate its rank to junior mortgagee $c_3$ without intervening mortgagee $c_2$'s consent—the classic Gilmore--Wood subordination puzzle (Gilmore 1965; Wood 2010).
+
+In \texttt{VerifiedRepair.lean}, we first prove why contractual subordination \emph{cannot} be modeled as a direct mutation of the Stage-2 binary priority relation. If one flips $(c_1, c_3)$ to $c_3 \succ' c_1$ while retaining $c_1 \succ' c_2$ and $c_2 \succ' c_3$ (\texttt{NaiveSubordFlip}), Theorem \texttt{naive\_\allowbreak{}subordination\_\allowbreak{}flip\_\allowbreak{}induces\_\allowbreak{}3cycle} proves that $(c_1, c_2, c_3)$ immediately collapses into a strict three-cycle $c_3 \succ' c_1 \succ' c_2 \succ' c_3$, triggering Theorem~\ref{thm:econ}'s liquidation impossibility. Alternatively, promoting $c_3$ ahead of $c_2$ when $d_3 > d_1$ shrinks $c_2$'s recovery whenever $d_1 < V < d_3 + d_2$, violating Art.\ 409(1)'s non-adverse-impact proviso.
+
+Stage~3 of 3S-SLPA resolves this tension by representing Art.\ 409(1) subordination not as a graph edge flip, but as a \emph{post-waterfall share carve-out operator} (\texttt{art409CarveOutSwap}, reflecting the German--Japanese ``relative rank assignment'' / \textit{Rangabtretung} doctrine; Cheng 2019). Given Stage-2 baseline payouts $(p_1, p_2, p_3)$ bounded by principals $(d_1, d_2, d_3)$, $c_1$ and $c_3$ pool their statutory dividends $p_1 + p_3$ and reallocate that combined sub-pool senior-first to $c_3$ up to $d_3$, returning any remainder to $c_1$:
+\[
+p'_3 = \min(p_1 + p_3,\; d_3), \qquad p'_1 = (p_1 + p_3) - p'_3, \qquad p'_2 = p_2.
+\]
+Listing~2 presents the kernel-checked soundness proof confirming that this operator satisfies all four statutory requirements of Art.\ 409(1) simultaneously.
+
+\begin{theorem}[Soundness of Art.\ 409(1) Carve-Out Subordination; \texttt{VerifiedRepair.lean}]
+\label{thm:art409}
+For all principals $d_1, d_2, d_3 \in \mathbb{N}$ and all Stage-2 baseline payouts satisfying $p_1 \le d_1$, $p_2 \le d_2$, and $p_3 \le d_3$, $(p'_1, p'_2, p'_3) := \mathtt{art409CarveOutSwap}(d_3, p_1, p_2, p_3)$ guarantees: (1) exact non-adverse invariance for non-consenting intervening creditors ($p'_2 = p_2$); (2) exact fund conservation ($p'_1 + p'_2 + p'_3 = p_1 + p_2 + p_3$); (3) individual claim upper-bound preservation ($p'_i \le d_i$ for $i \in \{1,2,3\}$); and (4) bilateral senior-first priority ($p'_1 > 0 \Rightarrow p'_3 = d_3$).
+\end{theorem}
+
+\vspace{0.25em}
+\noindent\textbf{Listing 2} Lean 4 proof of Stage-3 Art.\ 409(1) carve-out soundness (\texttt{VerifiedRepair.lean})
+{\footnotesize
+\begin{alltt}
+def art409CarveOutSwap (d3 p1 p2 p3 : Nat) : Nat \(\times\) Nat \(\times\) Nat :=
+  let combined := p1 + p3
+  let p3' := if combined \(\le\) d3 then combined else d3
+  let p1' := combined - p3'
+  (p1', p2, p3')
+
+theorem art409_carveout_soundness
+    (d1 d2 d3 p1 p2 p3 : Nat) (hp1 : p1 \(\le\) d1) (hp2 : p2 \(\le\) d2) (hp3 : p3 \(\le\) d3) :
+    let (p1', p2', p3') := art409CarveOutSwap d3 p1 p2 p3
+    p2' = p2 \(\land\) p1' + p2' + p3' = p1 + p2 + p3 \(\land\)
+    (p1' \(\le\) d1 \(\land\) p2' \(\le\) d2 \(\land\) p3' \(\le\) d3) \(\land\) (0 < p1' \(\to\) p3' = d3) := by
+  by_cases h : p1 + p3 \(\le\) d3
+  \(\cdot\) simp [art409CarveOutSwap, h, hp2]; omega
+  \(\cdot\) simp [art409CarveOutSwap, h, hp2]; omega
+\end{alltt}
+}
+
+\subsection{Computational Evaluation Across Six Canonical Litigation Benchmarks}
+
+Because 3S-SLPA's predicates and waterfall operators (\texttt{executeSLPAWaterfall} and \texttt{art409CarveOutSwap}) are computable functions in Lean~4, executing \texttt{lake exe prclaw\_\allowbreak{}demo} (\texttt{Main.lean}) produces kernel-backed adjudication outputs across six representative Chinese movable-finance disputes, including SPC Art.\ 54(3)--(4)'s bankruptcy/execution filter (which denies secured priority to unpublicized Tier-3 mortgages in insolvency). Table~\ref{tab:eval} reports the verified payouts. Notice Scenario~6: on collateral proceeds $V=180$ with baseline payouts $(100, 80, 0)$, when $d_3 = 150 > d_1 = 100$, $M_3$ captures only $M_1$'s $100$ carve-out rather than invading $M_2$'s $80$; conversely, when $d_3 = 60 < d_1 = 100$, $M_3$ is paid in full ($60$) and $M_1$ retains the residual $40$ ahead of $M_2$ ($80$).
+
+\begin{table}[htbp]
+\centering
+\caption{Verified computational adjudication outputs from \texttt{lake exe prclaw\_\allowbreak{}demo} (units: $10^4$ RMB)}
+\label{tab:eval}
+\footnotesize
+\begin{tabularx}{\textwidth}{L{3.15cm}L{0.9cm}Y L{4.65cm}}
+\toprule
+\textbf{Litigation Scenario} & \textbf{Pool $V$} & \textbf{Competing Claims (Principal, Key Facts)} & \textbf{Verified RankKeys \& Payouts} \\
+\midrule
+1.\ Four-Tier Waterfall (Arts.\ 396, 403, 416, 456) & 300 & Float.\ Mort.\ $A$ (200, $t_{\mathrm{reg}}{=}1$); Unreg.\ Mort.\ $B$ (80); Seller PMSI $C$ (150, $t_{\mathrm{acq}}{=}10, t_{\mathrm{reg}}{=}15$); Repair Lien $D$ (30) & $D[(0,0,0)] \mapsto 30$; $C[(1,0,15)] \mapsto 150$; $A[(2,0,1)] \mapsto 120$; $B[(3,0,0)] \mapsto 0$ \\
+\addlinespace
+2.\ Cross-Security Cycle Repair (Pathology III) & 150 & Unreg.\ Mort.\ $A$ (100, $t_c{=}1$); \textit{Mala Fide} Pledge $P$ (100, $t_{\mathrm{deliv}}{=}2$); \textit{Bona Fide} Reg.\ Mort.\ $C$ (100, $t_{\mathrm{reg}}{=}3$) & $P[(2,0,2)] \mapsto 100$; $C[(2,0,3)] \mapsto 50$; $A[(3,0,0)] \mapsto 0$ (3-cycle eliminated) \\
+\addlinespace
+3.\ Dual-PMSI Tie Policies (Pathology IV) & 80 & Bank Lender PMSI $L$ (40, $t_{\mathrm{reg}}{=}13$); Title-Retaining Vendor $S$ (60, $t_{\mathrm{reg}}{=}16$), both within $t_{\mathrm{acq}}{=}10 + 10$ & \texttt{.timeOrder}: $L \mapsto 40, S \mapsto 40$ \newline \texttt{.sellerFirst}: $S \mapsto 60, L \mapsto 20$ \\
+\addlinespace
+4.\ Same-Day Tie ($t{=}5$) \& SPC Art.\ 54(4) Filter & 260 & Reg.\ Mort.\ $M$ (100, $t_{\mathrm{reg}}{=}5$); Pledge $P$ (100, $t_{\mathrm{deliv}}{=}5$); Unreg.\ Mort.\ $A$ (100), Unreg.\ Lease $E$ (300) & Non-bankruptcy: $M{\mapsto}100, P{\mapsto}100, A{\mapsto}15, E{\mapsto}45$; Bankruptcy: $A,E$ excluded ($60$ to estate) \\
+\addlinespace
+5.\ Stage-1 BIOCB vs.\ SPC Art.\ 56(2) Filter & N/A & Prior Reg.\ Float.\ Mort.\ ($t_{\mathrm{reg}}{=}1$) vs.\ Inventory Buyer $b_{\mathrm{inv}}$ and Equipment Buyer $b_{\mathrm{eq}}$ ($t{=}20$) & $b_{\mathrm{inv}}$: \texttt{survives = false} (extinguished) \newline $b_{\mathrm{eq}}$: \texttt{survives = true} (preserved) \\
+\addlinespace
+6.\ Stage-3 Art.\ 409(1) Subordination Carve-Out & 180 & Reg.\ $M_1$ ($d_1{=}100, t{=}1$) $\succ$ $M_2$ ($d_2{=}100, t{=}2$) $\succ$ $M_3$ ($t{=}3$); baseline $(100,80,0)$; $M_1 \to M_3$ without $M_2$ consent & Case 6A ($d_3{=}150$): $(0,\; 80,\; 100)$ \newline Case 6B ($d_3{=}60$): $(40,\; 80,\; 60)$ \newline ($p'_2 = 80$ invariant in both cases) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Doctrinal Recommendations, Scope Boundaries, and Conclusion}
+\label{sec:policy}
+
+\subsection{Concrete Doctrinal and Judicial-Interpretation Amendments}
+
+Translating our Lean~4 theorems back into Chinese civil-law dogmatics yields four targeted proposals for amending or supplementing the \textit{SPC Security Interpretation}:
+\begin{enumerate}
+  \item \textbf{Objective Cross-Security Closure of Art.\ 415 and SPC Art.\ 54 (Theorem~\ref{thm:art415universal}).} Amend SPC Art.\ 54 to state explicitly that competing security interest holders—including subsequent possessory chattel pledgees—fall outside Art.\ 403's subjective good-faith test. Whenever a chattel pledgee has taken valid delivery under Art.\ 429, it ranks in Tier~2 ahead of any unpublicized chattel mortgage regardless of subjective knowledge, save in cases of fraudulent collusion rendering the pledge contract void under \textit{Civil Code} Art.\ 154.
+  \item \textbf{Vendor-First Intra-PMSI Sub-Tiering for Art.\ 416 (Theorem~\ref{thm:slpa}(3)).} Supplement SPC Art.\ 57(2) by narrowing Art.\ 416's ``other security interest holders'' to exclude co-perfected PMSIs, while adopting $\pi = \mathsf{sellerFirst}$ \textit{de lege ferenda} so that physical asset suppliers (title-retaining sellers and financial lessors) rank ahead of general acquisition-loan mortgagees, with Art.\ 414 registration timestamps breaking ties within the same PMSI role.
+  \item \textbf{Cross-Device Granularity Tie-Breaking for Art.\ 415 (Theorem~\ref{thm:slpa}(2)).} Establish a two-step rule for mortgage-versus-pledge timestamp collisions: if physical delivery carries verifiable finer-than-day evidentiary timestamps (such as digital warehouse receipts), compare exact timestamps; otherwise, when registration and delivery resolve to the same calendar day, distribute \textit{pro rata} by claim principal under $\approx_\pi$.
+  \item \textbf{Codifying Relative Share Carve-Outs under Art.\ 409(1) (Theorem~\ref{thm:art409}).} Clarify by judicial interpretation that bilateral rank subordination without intervening mortgagees' written consent operates via the post-waterfall share carve-out formula $(p'_1, p'_2, p'_3) = (p_1 + p_3 - \min(p_1+p_3, d_3),\; p_2,\; \min(p_1+p_3, d_3))$, preserving intervening payouts identically while preventing circular liquidation deadlocks.
+\end{enumerate}
+
+\subsection{Methodological Scope Calibration}
+
+Machine-checked proofs certify deductive consequences relative to explicit formal definitions; they do not replace judicial fact-finding or open-textured balancing (Lei 2024; Li and Liu 2025). First, predicates such as ``ordinary course of business'' and ``reasonable price'' under Art.\ 404, or ``ought to have known'' ($\mathcal{E}$) under Stage~1, enter \texttt{PRCLaw} as typed Boolean inputs established by trial courts from evidentiary records. Second, our executable waterfall \texttt{executeSLPAWaterfall} models discrete integer currency units (such as RMB cents or $10^4$-RMB blocks), handling indivisible integer remainders deterministically without floating-point rounding drift. Third, \texttt{PRCLaw} currently scopes single-collateral multi-creditor competitions and bilateral rank carve-outs; extending the formalization to marshaling across multi-asset collateral packages (\textit{Civil Code} Art.\ 392), proceeds tracing, and multi-party chained subordination agreements constitutes natural future work.
+
+\subsection{Conclusion}
+
+Interactive theorem proving offers codified private law something neither traditional commentary nor empirical AI models can supply: universally quantified verification over infinite multi-party dispute spaces. By formalizing the 2023 \textit{PRC Legislation Law} and the \textit{PRC Civil Code} movable-security regime in Lean~4, \texttt{PRCLaw} proves why intra-code conflicts cannot rely on \textit{lex posterior}, uncovers the Art.\ 415 / SPC Art.\ 54 possessory-pledge gap, proves that acyclicity mathematically forbids subordinating delivered pledges to unregistered mortgages, and demonstrates how the three-stage 3S-SLPA architecture unifies \textit{in rem} buyer protection, objective notice-filing priority, and Art.\ 409(1) contractual rank subordination without contradiction.
+
+\section*{Statements and Declarations}
+
+\noindent\textbf{Funding}\hspace{0.5em}
+No external funding details are disclosed in this anonymized review manuscript; full grant acknowledgments will be provided upon editorial acceptance.
+
+\vspace{0.35em}
+\noindent\textbf{Competing Interests}\hspace{0.5em}
+The authors declare that they have no financial or non-financial competing interests relevant to the content of this article.
+
+\vspace{0.35em}
+\noindent\textbf{Data and Code Availability}\hspace{0.5em}
+The complete Lean~4 (v4.36.0) mechanization \texttt{PRCLaw}—comprising \texttt{PRCLaw/\allowbreak{}LegislationLaw.lean}, \texttt{PRCLaw/\allowbreak{}CivilCodeSecurity.lean}, \texttt{PRCLaw/\allowbreak{}ConflictsAndParadoxes.lean}, \texttt{PRCLaw/\allowbreak{}VerifiedRepair.lean}, and the executable benchmark suite \texttt{Main.lean}—builds cleanly via \texttt{lake build} and \texttt{lake exe prclaw\_\allowbreak{}demo} with zero \texttt{sorry} placeholders and zero custom axioms, and is included in the accompanying replication package.
+
+\vspace{0.35em}
+\noindent\textbf{Methodological Transparency}\hspace{0.5em}
+All formal definitions, theorems, and proofs reported in Sections~\ref{sec:macro}--\ref{sec:repair} were machine-checked by the Lean~4 kernel; language-editing and automated formatting checks were audited line-by-line against primary statutory texts and kernel proof terms.
+
+\section*{References}
+{\small
+\spbib{Alchourr\'on CE, Bulygin E (1971) Normative systems. Springer, Vienna. \url{https://doi.org/10.1007/978-3-7091-7118-9}}
+
+\spbib{Cheng X (2019) Research on security interests in property [担保物权研究], 2nd edn. Renmin University of China Press, Beijing}
+
+\spbib{Cheng X (2020) Priority rules for movable mortgage under the Civil Code [民法典动产抵押权顺位规则研究]. Oriental Law [东方法学] 2020(5):120--133}
+
+\spbib{de Moura L, Ullrich S (2021) The Lean 4 theorem prover and programming language. In: Platzer A, Sutcliffe G (eds) Automated deduction -- CADE 28. Lecture Notes in Computer Science, vol 12699. Springer, Cham, pp 625--635. \url{https://doi.org/10.1007/978-3-030-79876-5_37}}
+
+\spbib{Dong XL (2022) The underlying logic of security property law in the Civil Code [《民法典》担保物权法的底层逻辑]. Law Press China, Beijing}
+
+\spbib{Gao SM (2020) Structural disparities in the interpretation of security law under the Civil Code [民法典担保法解释中的结构性分歧]. Peking University Law Journal [中外法学] 32(6):1425--1447}
+
+\spbib{Gao SM (2021) Innovations and improvements in China's security regime from the Civil Code Security Interpretation [从〈民法典担保制度解释〉看我国担保制度之创新与完善]. China Law Review [中国法律评论] 2021(2):98--112}
+
+\spbib{Gao SM (2023) Theory of security law [担保法论]. Law Press China, Beijing}
+
+\spbib{Gelati J, Governatori G, Rotolo A, Sartor G (2004) Declarative power, representation, and mandate: a formal analysis. Artificial Intelligence and Law 12(1--2):53--84. \url{https://doi.org/10.1007/s10506-004-1922-2}}
+
+\spbib{Gilmore G (1965) Security interests in personal property, vols I--II. Little, Brown and Company, Boston}
+
+\spbib{Hohfeld WN (1913) Some fundamental legal conceptions as applied in judicial reasoning. Yale Law Journal 23(1):16--59. \url{https://doi.org/10.2307/785533}}
+
+\spbib{Huttner L, M\'erigoux D (2023) Catala: moving towards the future of legal expert systems. Artificial Intelligence and Law 31(3):579--602. \url{https://doi.org/10.1007/s10506-022-09328-5}}
+
+\spbib{Ji WD (2021) Territory and propositions of computational jurisprudence [计算法学的疆域与命题]. Law and Social Development [法制与社会发展] 27(3):5--22}
+
+\spbib{Lawsky SB (2017a) Formalizing the Code. Tax Law Review 70(3):377--410}
+
+\spbib{Lawsky SB (2017b) A logic for statutes. Florida Tax Review 21(1):60--81. \url{https://doi.org/10.5744/ftr.2017.1002}}
+
+\spbib{Lei L (2024) Theoretical reflections on digital adjudication: significance, problems, and regulation [数字司法的理论反思：意义、问题与监管]. SJTU Law Review [交大法学] 2024(6):86--100}
+
+\spbib{Li XY, Liu Z (2025) The path of rule of law in the algorithmic age: normative explorations in computational jurisprudence [算法时代的法治之路：计算法学的规范性探索]. SJTU Law Review [交大法学] 2025(1):86--100}
+
+\spbib{Long J (2020) The system of movable and right security in the Civil Code [民法典中的动产和权利担保体系]. Chinese Journal of Law [法学研究] 42(6):22--42}
+
+\spbib{M\'erigoux D, Chataing N, Protzenko J (2021) Catala: a programming language for the law. Proceedings of the ACM on Programming Languages 5(ICFP):1--29. \url{https://doi.org/10.1145/3473582}}
+
+\spbib{National People's Congress of the PRC (2020) Civil Code of the People's Republic of China (adopted May 28, 2020; effective January 1, 2021). Gazette of the Standing Committee of the National People's Congress 2020(Spec Issue):2--195}
+
+\spbib{National People's Congress of the PRC (2023) Legislation Law of the People's Republic of China (as amended March 13, 2023). Gazette of the Standing Committee of the National People's Congress 2023(2):250--266}
+
+\spbib{Sergot MJ, Sadri F, Kowalski RA, Kriwaczek F, Hammond P, Cory HT (1986) The British Nationality Act as a logic program. Communications of the ACM 29(5):370--386. \url{https://doi.org/10.1145/5689.5920}}
+
+\spbib{Supreme People's Court of the PRC (2020) Interpretation of the Supreme People's Court on the Application of the Security System of the Civil Code of the PRC (Fa Shi [2020] No.\ 28, adopted December 25, 2020; effective January 1, 2021). People's Court Daily, December 31, 2020}
+
+\spbib{UNCITRAL (2016) UNCITRAL Model Law on Secured Transactions. United Nations Publication Sales No.\ E.17.V.1, New York}
+
+\spbib{Witt A, Huggins A, Governatori G (2024) Encoding legislation: a methodology for enhancing technical validation, legal alignment and interdisciplinarity. Artificial Intelligence and Law 32(2):293--324. \url{https://doi.org/10.1007/s10506-023-09350-1}}
+
+\spbib{Wood PR (2010) Subordination of claims: circular priority and insolvency. Law and Financial Markets Review 4(5):493--501. \url{https://doi.org/10.1080/17521440.2010.11428144}}
+
+\spbib{Xie Z (2020a) Doctrinal interpretation of priority rules for competing movable security rights under the Civil Code [民法典动产担保权竞存顺位规则的解释论]. Law Science [法学] 2020(11):63--78}
+
+\spbib{Xie Z (2020b) Normative structure and doctrinal interpretation of purchase-money super-priority [价款债权抵押权的规范构造与解释论]. Tsinghua University Law Journal [清华法学] 14(3):111--128}
+
+\spbib{Zhuang JW (2018) Doctrinal dilemma and exit of the registration-opposability rule for movable mortgages [动产抵押登记对抗规则的解释困境与出路]. Global Law Review [环球法律评论] 40(5):83--99}
+}
+
+\end{document}

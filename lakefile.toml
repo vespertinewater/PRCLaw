@@ -1,0 +1,13 @@
+name = "PRCLaw"
+version = "0.1.0"
+defaultTargets = ["PRCLaw", "prclaw_demo"]
+
+[leanOptions]
+pp.unicode.fun = true
+
+[[lean_lib]]
+name = "PRCLaw"
+
+[[lean_exe]]
+name = "prclaw_demo"
+root = "Main"
