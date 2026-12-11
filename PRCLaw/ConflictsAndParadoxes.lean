@@ -1,8 +1,9 @@
 /-
   PRCLaw/ConflictsAndParadoxes.lean
   Machine-Checked Discovery and Proofs of Structural Normative Conflicts, Priority Cycles,
-  Domain Gaps, and Liquidation Impossibility in Literal/Naive Interpretations of the PRC Civil Code
-  《民法典》动产担保竞存规则的规范矛盾、顺位循环悖论与清算不可能性定理
+  Domain Gaps, and Arbitrary-k Liquidation Impossibility in Literal/Naive Interpretations
+  of the PRC Civil Code
+  《民法典》动产担保竞存规则的规范矛盾、顺位循环悖论与任意 k 环清算不可能性定理
 -/
 
 import PRCLaw.CivilCodeSecurity
@@ -97,13 +98,9 @@ theorem no_asymmetric_union_art403_art414
 def SubjectiveMortgagePriority (env : EpistemicEnv) (c1 c2 : SecurityClaim) : Prop :=
   isRegistrableKind c1.kind = true ∧
   isRegistrableKind c2.kind = true ∧
-  ( -- (a) Both registered: earlier registration wins
-    (∃ t1 t2, c1.regTime = some t1 ∧ c2.regTime = some t2 ∧ t1 < t2) ∨
-    -- (b) c1 registered, c2 unregistered, and c1 is bona fide wrt c2
+  ( (∃ t1 t2, c1.regTime = some t1 ∧ c2.regTime = some t2 ∧ t1 < t2) ∨
     (c1.regTime.isSome = true ∧ c2.regTime = none ∧ env c1.id c2.id = false) ∨
-    -- (c) c1 unregistered, c2 registered later, and c2 is mala fide wrt c1
-    (c1.regTime = none ∧ c2.regTime.isSome = true ∧ c1.contractTime < c2.contractTime ∧ env c2.id c1.id = true)
-  )
+    (c1.regTime = none ∧ c2.regTime.isSome = true ∧ c1.contractTime < c2.contractTime ∧ env c2.id c1.id = true) )
 
 /-- Theorem 2 (Pathology II — Subjective Good-Faith Induces a Strict 3-Cycle):
     Under `SubjectiveMortgagePriority`, creditors A (unregistered, t=1), B (registered t=2, mala fide wrt A),
@@ -127,8 +124,7 @@ theorem pathology2_subjective_mortgage_3cycle :
 -/
 
 /-- Witness: Mala fide chattel pledgee P taking possession/delivery at t = 2, knowing of A's
-    prior unregistered mortgage at t = 1. (Note: SPC Interpretation Art. 54 enumerates buyers,
-    lessees, execution creditors, and bankruptcy, omitting chattel pledgees!) -/
+    prior unregistered mortgage at t = 1. (SPC Interpretation Art. 54 omits chattel pledgees.) -/
 def claimP_pledge_malafide : SecurityClaim := {
   id := 2
   label := "Creditor P (Mala Fide Chattel Pledgee, t_deliv=2)"
@@ -149,14 +145,7 @@ theorem pathology3a_art415_unregistered_mortgage_gap :
     ¬ Art415LiteralTimePriority claimP_pledge_malafide claimA_unreg := by
   constructor <;> simp [Art415LiteralTimePriority, isRegistrableKind, claimA_unreg, claimP_pledge_malafide]
 
-/-- Theorem 3b (Cross-Security 3-Cycle Under Subjective Pledge Rule):
-    Even when mortgage-vs-mortgage priority is strictly objective (`Art414StrictPriority`),
-    if a court fills the Art. 415 / SPC Art. 54 gap by analogizing a mala fide pledgee `P` to a
-    mala fide buyer/lessee under SPC Art. 54(1)–(2) (granting `A_unreg ≻ P`), then combining with
-    a subsequent registered mortgagee `C` (`t_reg = 3`) creates the cross-security cycle:
-      `A_unreg ≻ P` (by subjective Art. 403 / Art. 54 analogy),
-      `P ≻ C_reg`   (by Art. 415 objective timestamp: `t_deliv(P)=2 < 3=t_reg(C)`),
-      `C_reg ≻ A_unreg` (by Art. 414(1)(2) objective registration rule)! -/
+/-- Theorem 3b (Cross-Security 3-Cycle Under Subjective Pledge Rule): -/
 theorem pathology3b_cross_security_pledge_3cycle :
     LiteralArt403Priority envBKnowsA claimA_unreg claimP_pledge_malafide ∧
     Art415LiteralTimePriority claimP_pledge_malafide claimC_reg_bonafide ∧
@@ -171,9 +160,7 @@ theorem pathology3b_cross_security_pledge_3cycle :
     Let `R` be ANY strict partial order (irreflexive and transitive) over `SecurityClaim` that
     faithfully implements `Art414StrictPriority` and `Art415LiteralTimePriority`.
     Then for ANY unregistered registrable security `mUnreg` and ANY validly delivered pledge `p`,
-    `mUnreg` can NEVER outrank `p` (`¬ R mUnreg p`)!
-    Proof idea: Construct a hypothetical future registered mortgage `mFuture` registered at `tDeliv + 1`;
-    then `p ≻ mFuture` by Art. 415 and `mFuture ≻ mUnreg` by Art. 414(1)(2), so `mUnreg ≻ p` would violate acyclicity! -/
+    `mUnreg` can NEVER outrank `p` (`¬ R mUnreg p`). -/
 theorem art415_acyclic_closure_forbids_unreg_over_pledge
     (R : SecurityClaim → SecurityClaim → Prop)
     (hIrrefl : ∀ x, ¬ R x x)
@@ -211,8 +198,8 @@ theorem art415_acyclic_closure_forbids_unreg_over_pledge
 
 /-!
   =============================================================================
-  4. Pathology IV: Dual PMSI Self-Referential Mutual Priority Under Literal Art. 416
-     第416条与《担保制度解释》第57条双价款超级优先权（出卖人 vs 融资贷款人）互锁矛盾
+  4. Pathology IV (a & b): Dual-PMSI Mutual Priority & Art. 415 vs. Art. 416 Grace-Window Clash
+     第416条双价款超级优先权互锁矛盾及10日宽限期内介入动产质权的跨条文冲突
   =============================================================================
 -/
 
@@ -244,24 +231,49 @@ def claimS_sellerPMSI : SecurityClaim := {
   collateralAcqTime := 10
 }
 
-/-- Theorem 4 (Pathology IV — Literal Art. 416 Fails Asymmetry on Competing PMSIs):
-    Both `claimL_lenderPMSI` and `claimS_sellerPMSI` satisfy every statutory requirement of
-    Civil Code Art. 416 & SPC Interpretation Art. 57(1), and neither is a possessory lien.
-    Literal Art. 416 ("优先于抵押物买受人的其他担保物权人受偿，但是留置权人除外") simultaneously
-    entails `L ≻ S` and `S ≻ L`! -/
+/-- Witness: Intervening pledgee P_grace taking delivery at t = 12 during the buyer's 10-day PMSI grace window
+    (before Seller S registers PMSI at t = 16 <= 10 + 10). -/
+def claimP_intervening_pledge : SecurityClaim := {
+  id := 12
+  label := "Intervening Pledgee P_grace (Delivered at t=12 during 10-day PMSI grace window)"
+  kind := .chattelPledge
+  principal := 50
+  contractTime := 12
+  regTime := none
+  delivTime := some 12
+  pmsiRole := .none
+  collateralAcqTime := 10
+}
+
+/-- Theorem 4a (Pathology IV-A — Literal Art. 416 Fails Asymmetry on Competing PMSIs): -/
 theorem pathology4_dual_pmsi_mutual_priority :
     Art416LiteralPriority claimL_lenderPMSI claimS_sellerPMSI ∧
     Art416LiteralPriority claimS_sellerPMSI claimL_lenderPMSI := by
   constructor
   · simp [Art416LiteralPriority, IsPerfectedPMSI, isPerfectedPMSIBool, isRegistrableKind,
-          IsValidSecurity, claimL_lenderPMSI, claimS_sellerPMSI]
+          IsValidSecurity, isValidSecurityBool, claimL_lenderPMSI, claimS_sellerPMSI]
   · simp [Art416LiteralPriority, IsPerfectedPMSI, isPerfectedPMSIBool, isRegistrableKind,
-          IsValidSecurity, claimL_lenderPMSI, claimS_sellerPMSI]
+          IsValidSecurity, isValidSecurityBool, claimL_lenderPMSI, claimS_sellerPMSI]
+
+/-- Theorem 4b (Pathology IV-B — Unstratified Art. 415 vs. Art. 416 Grace-Window Clash):
+    When a buyer takes delivery at t = 10, pledges and delivers possession to `P_grace` at t = 12,
+    and vendor `S` registers its PMSI at t = 16 (within Art. 416's 10-day grace window),
+    literal Art. 415 ranks `P_grace ≻ S` (`t_deliv = 12 < 16 = t_reg`), whereas literal Art. 416
+    ranks `S ≻ P_grace` (since Art. 416 carves out only lienholders, not pledgees),
+    proving that Art. 415 MUST be domain-restricted to non-PMSI claims via lex specialis! -/
+theorem pathology4b_art415_art416_pmsi_pledge_conflict :
+    Art415LiteralTimePriority claimP_intervening_pledge claimS_sellerPMSI ∧
+    Art416LiteralPriority claimS_sellerPMSI claimP_intervening_pledge := by
+  constructor
+  · right
+    refine ⟨rfl, rfl, 12, 16, rfl, rfl, by decide⟩
+  · simp [Art416LiteralPriority, IsPerfectedPMSI, isPerfectedPMSIBool, isRegistrableKind,
+          IsValidSecurity, isValidSecurityBool, claimS_sellerPMSI, claimP_intervening_pledge]
 
 /-!
   =============================================================================
-  5. Pathology V: Simultaneous Timestamp Granularity Tie & General Economic Impossibility Theorem
-     同粒度时间戳竞存空白与顺位循环下的清算分配不可能性定理
+  5. Pathology V: Simultaneous Timestamp Granularity Tie & Arbitrary-k Cycle Liquidation Impossibility
+     同粒度时间戳竞存空白与任意长度 k 顺位循环下的清算分配不可能性定理
   =============================================================================
 -/
 
@@ -277,23 +289,196 @@ def claimP_t5 : SecurityClaim := {
   pmsiRole := .none, collateralAcqTime := 0
 }
 
-/-- Theorem 5a (Simultaneous Publicity Gap in Art. 415):
-    When registration and delivery occur within the same timestamp granule (`t = 5`),
-    literal Art. 415 neither ranks `M ≻ P` nor `P ≻ M` (and lacks Art. 414(1)(3)'s pro rata clause). -/
+/-- Theorem 5a (Simultaneous Publicity Gap in Art. 415): -/
 theorem pathology5_simultaneous_timestamp_gap :
     ¬ Art415LiteralTimePriority claimM_t5 claimP_t5 ∧
     ¬ Art415LiteralTimePriority claimP_t5 claimM_t5 := by
   constructor <;> simp [Art415LiteralTimePriority, isRegistrableKind, claimM_t5, claimP_t5]
 
-/-- Theorem 5b (Fundamental Economic Impossibility Theorem for Circular Priority):
-    Suppose three claims with positive principals `d1, d2, d3 > 0` stand in a strict priority cycle
-    `R 1 2`, `R 2 3`, `R 3 1`. Let `V` be ANY positive collateral liquidation proceeds that cannot
-    pay all three claims in full (`0 < V` and `V < d1 + d2 + d3`).
-    Then NO payout vector `(p1, p2, p3)` can simultaneously satisfy:
-      1. Budget exhaustion: `p1 + p2 + p3 = V`
-      2. Claim upper bounds: `p1 ≤ d1 ∧ p2 ≤ d2 ∧ p3 ≤ d3`
-      3. Strict priority satisfaction ("senior paid in full before junior receives positive payout"):
-         `(p2 > 0 → p1 = d1) ∧ (p3 > 0 → p2 = d2) ∧ (p1 > 0 → p3 = d3)`. -/
+/-- Sum a function `f : Nat → Nat` over indices `0, 1, ..., k - 1`. -/
+def sumCycle (k : Nat) (f : Nat → Nat) : Nat :=
+  match k with
+  | 0     => 0
+  | m + 1 => sumCycle m f + f m
+
+theorem sumCycle_eq_of_forall_eq (k : Nat) (f g : Nat → Nat)
+    (hEq : ∀ i, i < k → f i = g i) :
+    sumCycle k f = sumCycle k g := by
+  induction k with
+  | zero => rfl
+  | succ m ih =>
+      simp [sumCycle]
+      have h1 : sumCycle m f = sumCycle m g := ih (fun i hi => hEq i (Nat.lt_succ_of_lt hi))
+      have h2 : f m = g m := hEq m (Nat.lt_succ_self m)
+      omega
+
+theorem exists_pos_of_sumCycle_pos (k : Nat) (p : Nat → Nat)
+    (hPos : 0 < sumCycle k p) :
+    ∃ i, i < k ∧ 0 < p i := by
+  induction k with
+  | zero => simp [sumCycle] at hPos
+  | succ m ih =>
+      simp [sumCycle] at hPos
+      by_cases hpm : 0 < p m
+      · exact ⟨m, Nat.lt_succ_self m, hpm⟩
+      · have hSumM : 0 < sumCycle m p := by omega
+        rcases ih hSumM with ⟨i, hi, hpi⟩
+        exact ⟨i, Nat.lt_succ_of_lt hi, hpi⟩
+
+/-- Successor index `(i + 1) mod k` along a directed `k`-cycle `0 ≻ 1 ≻ ... ≻ (k-1) ≻ 0`. -/
+def nextInCycle (k i : Nat) : Nat :=
+  if i + 1 < k then i + 1 else 0
+
+/-- Predecessor index `(i - 1) mod k` along a directed `k`-cycle (`k ≥ 1`). -/
+def prevInCycle (k i : Nat) : Nat :=
+  match i with
+  | 0     => k - 1
+  | j + 1 => j
+
+theorem prevInCycle_lt {k i : Nat} (hk : 0 < k) (hi : i < k) :
+    prevInCycle k i < k := by
+  cases i with
+  | zero => simp [prevInCycle]; omega
+  | succ j => simp [prevInCycle]; omega
+
+theorem next_of_prevInCycle {k i : Nat} (hk : 0 < k) (hi : i < k) :
+    nextInCycle k (prevInCycle k i) = i := by
+  cases i with
+  | zero =>
+      dsimp [prevInCycle, nextInCycle]
+      split <;> omega
+  | succ j =>
+      dsimp [prevInCycle, nextInCycle]
+      split <;> omega
+
+/-- Iterated predecessor `s` steps backward around a `k`-cycle from `start`. -/
+def iterPrev (k start s : Nat) : Nat :=
+  match s with
+  | 0     => start
+  | m + 1 => prevInCycle k (iterPrev k start m)
+
+theorem iterPrev_lt {k start : Nat} (hk : 0 < k) (hStart : start < k) (s : Nat) :
+    iterPrev k start s < k := by
+  induction s with
+  | zero => exact hStart
+  | succ m ih => exact prevInCycle_lt hk ih
+
+/-- Backward cyclic propagation lemma: if `0 < p start`, then after walking `s + 1` steps
+    backward around `0 ≻ 1 ≻ ... ≻ k-1 ≻ 0` under senior-first payment, EVERY visited creditor
+    is paid 100% of its positive principal `d` (and hence also has positive payout!). -/
+theorem k_cycle_backward_propagation
+    {k : Nat} (hk : 0 < k) (d p : Nat → Nat)
+    (hdPos : ∀ i, i < k → 0 < d i)
+    (hSeniorFirst : ∀ i, i < k → 0 < p (nextInCycle k i) → p i = d i)
+    {start : Nat} (hStart : start < k) (hpStart : 0 < p start) :
+    ∀ s, 0 < p (iterPrev k start s) ∧ p (prevInCycle k (iterPrev k start s)) = d (prevInCycle k (iterPrev k start s)) := by
+  intro s
+  induction s with
+  | zero =>
+      simp [iterPrev]
+      have hPrevLt : prevInCycle k start < k := prevInCycle_lt hk hStart
+      have hNext : nextInCycle k (prevInCycle k start) = start := next_of_prevInCycle hk hStart
+      have hFull : p (prevInCycle k start) = d (prevInCycle k start) := by
+        apply hSeniorFirst (prevInCycle k start) hPrevLt
+        rw [hNext]
+        exact hpStart
+      exact ⟨hpStart, hFull⟩
+  | succ m ih =>
+      rcases ih with ⟨_, hFullPrev⟩
+      have hCur : iterPrev k start (m + 1) = prevInCycle k (iterPrev k start m) := rfl
+      have hCurLt : iterPrev k start (m + 1) < k := iterPrev_lt hk hStart (m + 1)
+      have hCurPos : 0 < p (iterPrev k start (m + 1)) := by
+        rw [hCur, hFullPrev]
+        exact hdPos _ hCurLt
+      have hPrev2Lt : prevInCycle k (iterPrev k start (m + 1)) < k := prevInCycle_lt hk hCurLt
+      have hNext2 : nextInCycle k (prevInCycle k (iterPrev k start (m + 1))) = iterPrev k start (m + 1) :=
+        next_of_prevInCycle hk hCurLt
+      have hFull2 : p (prevInCycle k (iterPrev k start (m + 1))) = d (prevInCycle k (iterPrev k start (m + 1))) := by
+        apply hSeniorFirst _ hPrev2Lt
+        rw [hNext2]
+        exact hCurPos
+      exact ⟨hCurPos, hFull2⟩
+
+/-- Explicit witness that walking backward `(start + k - 1 - j) % k` steps reaches any target `j < k`. -/
+theorem iterPrev_surjective {k start j : Nat} (hk : 0 < k) (hStart : start < k) (hj : j < k) :
+    ∃ s, prevInCycle k (iterPrev k start s) = j := by
+  -- Helper: for any `x < k` and `t ≤ x`, `iterPrev k x t = x - t`
+  have hSub : ∀ x, x < k → ∀ t, t ≤ x → iterPrev k x t = x - t := by
+    intro x _ t
+    induction t with
+    | zero => intro _; simp [iterPrev]
+    | succ m ih =>
+        intro hm
+        have hm' : m ≤ x := by omega
+        have hEq : iterPrev k x m = x - m := ih hm'
+        have hPos : 0 < x - m := by omega
+        simp [iterPrev, hEq]
+        cases hxm : x - m with
+        | zero => omega
+        | succ u => dsimp [prevInCycle]; omega
+  by_cases hLe : j < start
+  · -- Walk `start - 1 - j` steps to reach `j + 1`, then one `prevInCycle` hits `j`!
+    refine ⟨start - 1 - j, ?_⟩
+    have ht : start - 1 - j ≤ start := by omega
+    rw [hSub start hStart (start - 1 - j) ht]
+    have hDiff : start - (start - 1 - j) = j + 1 := by omega
+    rw [hDiff]
+    rfl
+  · -- First walk `start` steps to `0`, one `prevInCycle` wraps to `k - 1`, then walk `(k - 1) - j` steps!
+    by_cases hTop : j = k - 1
+    · refine ⟨start, ?_⟩
+      rw [hSub start hStart start (Nat.le_refl start)]
+      simp [prevInCycle, hTop]
+    · -- Walk `start + 1` steps to reach `k - 1`, then `(k - 1 - 1 - j)` more steps!
+      have hStepToTop : iterPrev k start (start + 1) = k - 1 := by
+        simp [iterPrev]
+        rw [hSub start hStart start (Nat.le_refl start)]
+        simp [prevInCycle]
+      have hAdd : ∀ s1 s2, iterPrev k start (s1 + s2) = iterPrev k (iterPrev k start s1) s2 := by
+        intro s1 s2
+        induction s2 with
+        | zero => simp [iterPrev]
+        | succ m ih =>
+            have : s1 + (m + 1) = (s1 + m) + 1 := by omega
+            rw [this]
+            simp [iterPrev, ih]
+      let remSteps := (k - 1) - 1 - j
+      refine ⟨(start + 1) + remSteps, ?_⟩
+      rw [hAdd (start + 1) remSteps, hStepToTop]
+      have hTopLt : k - 1 < k := by omega
+      have hRemLe : remSteps ≤ k - 1 := by omega
+      rw [hSub (k - 1) hTopLt remSteps hRemLe]
+      have hDiff2 : (k - 1) - remSteps = j + 1 := by omega
+      rw [hDiff2]
+      rfl
+
+/-- Theorem 5b (Arbitrary-k Cycle Economic Liquidation Impossibility Theorem):
+    For ANY cycle length `k ≥ 1` (covering 2-cycles in P1/P4, 3-cycles in P2/P3/NaiveSubord, and
+    arbitrary `k`-cycles), positive principals `d(0), ..., d(k-1) > 0`, and ANY scarce positive
+    pool `0 < V < ∑_{i=0}^{k-1} d(i)` allocated to the cycle:
+    NO payout vector `p` can satisfy both budget exhaustion (`∑_{i=0}^{k-1} p(i) = V`) and
+    cyclic senior-first priority (`∀ i < k, p((i+1) mod k) > 0 → p(i) = d(i)`). -/
+theorem k_cycle_waterfall_impossibility
+    (k : Nat) (hk : 0 < k)
+    (d p : Nat → Nat) (V : Nat)
+    (hdPos : ∀ i, i < k → 0 < d i)
+    (hVpos : 0 < V)
+    (hVscarce : V < sumCycle k d)
+    (hBudget : sumCycle k p = V)
+    (hSeniorFirst : ∀ i, i < k → 0 < p (nextInCycle k i) → p i = d i) :
+    False := by
+  have hSumPos : 0 < sumCycle k p := by omega
+  rcases exists_pos_of_sumCycle_pos k p hSumPos with ⟨start, hStart, hpStart⟩
+  have hAllFull : ∀ j, j < k → p j = d j := by
+    intro j hj
+    rcases iterPrev_surjective hk hStart hj with ⟨s, hs⟩
+    have hProp := (k_cycle_backward_propagation hk d p hdPos hSeniorFirst hStart hpStart s).2
+    rw [hs] at hProp
+    exact hProp
+  have hSumEq : sumCycle k p = sumCycle k d := sumCycle_eq_of_forall_eq k p d hAllFull
+  omega
+
+/-- Corollary 5c (3-Party Special Case Preserved for Direct Compatibility): -/
 theorem cycle_waterfall_impossibility
     (d1 d2 d3 V p1 p2 p3 : Nat)
     (_hd1 : 0 < d1) (_hd2 : 0 < d2) (_hd3 : 0 < d3)
@@ -304,20 +489,25 @@ theorem cycle_waterfall_impossibility
     (hPrio23 : 0 < p3 → p2 = d2)
     (hPrio31 : 0 < p1 → p3 = d3) :
     False := by
-  have hAtLeastOnePos : 0 < p1 ∨ 0 < p2 ∨ 0 < p3 := by
-    omega
-  rcases hAtLeastOnePos with hp1 | hp2 | hp3
-  · have hp3 : p3 = d3 := hPrio31 hp1
-    have hp2 : p2 = d2 := hPrio23 (by omega)
-    have hp1Full : p1 = d1 := hPrio12 (by omega)
-    omega
-  · have hp1Full : p1 = d1 := hPrio12 hp2
-    have hp3 : p3 = d3 := hPrio31 (by omega)
-    have hp2Full : p2 = d2 := hPrio23 (by omega)
-    omega
-  · have hp2Full : p2 = d2 := hPrio23 hp3
-    have hp1Full : p1 = d1 := hPrio12 (by omega)
-    have hp3Full : p3 = d3 := hPrio31 (by omega)
-    omega
+  let d : Nat → Nat := fun i => if i == 0 then d1 else if i == 1 then d2 else d3
+  let p : Nat → Nat := fun i => if i == 0 then p1 else if i == 1 then p2 else p3
+  have hSumD : sumCycle 3 d = d1 + d2 + d3 := by simp [sumCycle, d]
+  have hSumP : sumCycle 3 p = p1 + p2 + p3 := by simp [sumCycle, p]
+  apply k_cycle_waterfall_impossibility 3 (by decide) d p V
+  · intro i hi
+    match i with
+    | 0 => simp [d]; exact _hd1
+    | 1 => simp [d]; exact _hd2
+    | 2 => simp [d]; exact _hd3
+    | n + 3 => omega
+  · exact hVpos
+  · rw [hSumD]; exact hVscarce
+  · rw [hSumP]; exact hBudget
+  · intro i hi
+    match i with
+    | 0 => simp [nextInCycle, p, d]; exact hPrio12
+    | 1 => simp [nextInCycle, p, d]; exact hPrio23
+    | 2 => simp [nextInCycle, p, d]; exact hPrio31
+    | n + 3 => omega
 
 end PRCLaw.ConflictsAndParadoxes

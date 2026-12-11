@@ -99,4 +99,9 @@ def main : IO Unit := do
   IO.println s!"  Baseline Stage-2 Payouts (V=180, d1=100, d2=100): (p1=100, p2=80, p3=0)"
   IO.println s!"  Case 6A (d3=150, M1 -> M3 swap): (p1'={subCaseA.1}, p2'={subCaseA.2.1} [invariant], p3'={subCaseA.2.2})"
   IO.println s!"  Case 6B (d3=60,  M1 -> M3 swap): (p1'={subCaseB.1}, p2'={subCaseB.2.1} [invariant], p3'={subCaseB.2.2})"
-  IO.println "=================================================================="
+  IO.println "==================================================================\n"
+
+  -- Case 7: Proof-Carrying n-Creditor Waterfall + n-Creditor Stage-3 Subordination (`runCertifiedSLPAWaterfall` + `applyArt409Subordination`)
+  let cert1 := runCertifiedSLPAWaterfall .sellerFirst false 300 [cFloat, cUnreg, cPMSI, cLien]
+  let postSubRows := applyArt409Subordination 103 102 cert1.rows
+  printWaterfall "Scenario 7: n-Creditor Stage-3 Carve-Out (Vendor C [ID=103] Subordinates to Supplier B [ID=102]; Workshop D & Bank A Invariant)" 300 (postSubRows, cert1.remPool)

@@ -1,0 +1,27 @@
+Dear Editors-in-Chief of Artificial Intelligence and Law,
+
+Please find enclosed our original manuscript entitled "Machine-Checked Jurisprudence for Codified Civil Law: Statutory Conflict Meta-Rules and Movable Security Priority Paradoxes in Lean 4" for consideration as an Original Paper in Artificial Intelligence and Law.
+
+Why this manuscript fits Artificial Intelligence and Law:
+Recent landmark contributions in Artificial Intelligence and Law—including Catala (Huttner and Mérigoux 2023) and legislative encoding validation methodologies (Witt, Huggins, and Governatori 2024)—have advanced formal assurance for tree-structured tax and social-benefit statutes producing scalar obligations. Yet commercial property and secured-transactions codes define relational priority structures across arbitrarily many competing creditors coupled to scarce insolvency liquidation pools, where pairwise-consistent rules can collapse into multi-party Condorcet–Gilmore priority cycles.
+
+To the best of our knowledge, this manuscript presents the first machine-checked formalization of Chinese statutory law in the dependent-type interactive theorem prover Lean 4 (PRCLaw, v4.36.0; 100% kernel-verified with zero `sorry` placeholders and zero custom axioms). Specifically, our study:
+1. Formalizes Chapter V (Arts. 98–106, 119) of the 2023-amended PRC Legislation Law as a strict partial order with two institutional antichains, proving cross-conflict asymmetry failure and the intra-codification vacuity of lex posterior;
+2. Uncovers an unaddressed cross-security gap between PRC Civil Code Art. 415 and Supreme People's Court Security System Interpretation Art. 54 concerning subsequent mala fide possessory chattel pledgees, and proves a Universal Acyclicity Necessity Theorem showing that no strict partial order extending Arts. 414 and 415 can ever rank an unregistered chattel mortgage ahead of a delivered pledge;
+3. Proves a general Economic Liquidation Impossibility Theorem across all scarce positive collateral pools (0 < V < d1 + d2 + d3) under circular priority; and
+4. Constructs and verifies the Three-Stage Separation and Stratified Lexicographic Priority Algebra (3S-SLPA), unifying Stage-1 in rem buyer protection (Art. 404), Stage-2 objective N^3 waterfall ranking (Arts. 414–416, 456), and Stage-3 contractual rank subordination carve-outs (Art. 409(1)).
+
+Double-Blind & Replication Compliance:
+In accordance with the journal's double-blind peer-review policy, all identifying author details, affiliations, and repository URLs have been removed from the blinded manuscript (`english_paper_blind.pdf`) and placed exclusively on the separate Title Page (`english_title_page.pdf`). An anonymized replication archive (`PRCLaw_anonymous_artifact.zip`) containing the complete Lean 4 source code is provided as Supplementary Material for reviewers (`lake build` and `lake exe prclaw_demo`), and the public repository (https://github.com/vespertinewater/PRCLaw) is documented on the Title Page.
+
+I confirm that this manuscript is original, has not been published previously in any language, and is not currently under consideration for publication elsewhere. I have no competing interests to declare.
+
+Thank you very much for your time and consideration.
+
+Sincerely,
+
+Chenhao Ke
+Sun Yat-sen University, Shenzhen Campus
+Shenzhen 518107, Guangdong, China
+E-mail: kechh6@mail2.sysu.edu.cn
+ORCID: https://orcid.org/0009-0007-6829-549X
